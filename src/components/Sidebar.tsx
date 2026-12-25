@@ -114,6 +114,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
+  // Fast, approximate previews use the same basic color transforms as the editor.
+  const presetPreview = (settings: Partial<FilterSettings>) =>
+    `brightness(${settings.brightness ?? 100}%) contrast(${settings.contrast ?? 100}%) saturate(${settings.saturation ?? 100}%) sepia(${settings.sepia ?? 0}%)`;
+
   // Apply a specific preset to the active card
   const handleApplyPreset = (presetId: string) => {
     const preset = FILTER_PRESETS.find(p => p.id === presetId);
@@ -143,12 +147,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Floating panel for mobile view
   const getMobileSectionTitle = () => {
     switch (activeMobileSection) {
-      case 'mockups': return 'Retro Mockup Scenes';
-      case 'presets': return 'Retro Filters';
+      case 'mockups': return 'Collage templates';
+      case 'presets': return 'Film filters';
       case 'doubleExposure': return 'Double Exposure';
       case 'filters': return 'Fine-Tune Photo';
       case 'frame': return 'Frame & Paper Style';
-      case 'caption': return 'Handwritten Caption';
+      case 'caption': return 'Captiontion';
       case 'collage': return 'Tabletop Background';
       default: return 'Settings';
     }
@@ -183,7 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     return (
       <div 
-        className={`fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100vw-24px)] max-w-[390px] bg-[#c0c0c0] border-[3px] border-black p-1 rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] z-40 transition-all duration-150 ${
+        className={`fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100vw-24px)] max-w-[390px] bg-[#efede5] border-[3px] border-black p-1 rounded-none shadow-md z-40 transition-all duration-150 ${
           isAdjusting ? 'opacity-20' : 'opacity-[0.98]'
         }`}
         onMouseDown={handleStartDrag}
@@ -193,12 +197,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         onMouseLeave={handleEndDrag}
       >
         {/* Title bar - 90s system style */}
-        <div className="bg-[#000080] text-white px-2 py-1 flex items-center justify-between select-none">
+        <div className="bg-[#2e382e] text-white px-2 py-1 flex items-center justify-between select-none">
           <div className="flex items-center font-retro text-[11px] tracking-wide font-extrabold uppercase">
             {onBackToMenu && (
               <button 
                 onClick={onBackToMenu}
-                className="bg-[#c0c0c0] text-black border border-black hover:bg-yellow-300 font-pixel text-[9px] px-1.5 py-0.5 cursor-pointer leading-none font-black mr-2 flex items-center gap-0.5"
+                className="bg-[#efede5] text-black border border-black hover:bg-[#e0d8b9] font-pixel text-[9px] px-1.5 py-0.5 cursor-pointer leading-none font-black mr-2 flex items-center gap-0.5"
                 title="Back to Controls"
               >
                 ◀
@@ -211,14 +215,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <button 
             onClick={onCloseMobileSection}
-            className="bg-[#c0c0c0] text-black border border-black hover:bg-red-500 hover:text-white font-pixel text-[11px] px-1.5 py-0.5 cursor-pointer leading-none font-black"
+            className="bg-[#efede5] text-black border border-black hover:bg-red-500 hover:text-white font-pixel text-[11px] px-1.5 py-0.5 cursor-pointer leading-none font-black"
           >
             X
           </button>
         </div>
 
         {/* Content body */}
-        <div className="p-2.5 max-h-[36vh] overflow-y-auto bg-[#dfdfdf] border border-white/40 mt-1 space-y-4">
+        <div className="p-2.5 max-h-[45dvh] overflow-y-auto bg-[#f5f2ea] border border-white/40 mt-1 space-y-4">
           {activeMobileSection === 'mockups' && mode === 'collage' && onLoadMockup && (
             <div className="p-1 space-y-3">
               <p className="text-[10px] font-mono text-black leading-relaxed">
@@ -255,22 +259,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {activeMobileSection === 'presets' && hasSelectedCard && (
             <div className="grid grid-cols-2 gap-1.5 p-0.5">
-              {FILTER_PRESETS.map((preset) => {
-                const isSelected = selectedCard?.filter.presetName === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    onClick={() => handleApplyPreset(preset.id)}
-                    className={`
-                      p-2 text-left border-2 border-black flex flex-col justify-between h-[64px] cursor-pointer
-                      ${isSelected ? 'bg-yellow-300 text-black brutal-shadow' : 'bg-white text-black'}
-                    `}
-                  >
-                    <span className="font-bold text-[11px] leading-tight font-pixel uppercase">{preset.name}</span>
-                    <span className="text-[9px] text-slate-500 line-clamp-1">{preset.description}</span>
-                  </button>
-                );
-              })}
+              {FILTER_PRESETS.map((preset) => (
+                <button key={preset.id} aria-pressed={selectedCard?.filter.presetName === preset.id} title={preset.description} onClick={() => handleApplyPreset(preset.id)} className="filter-preview">
+                  {selectedCard && <img src={selectedCard.imageUrl} alt="" style={{ filter: presetPreview(preset.settings) }} />}
+                  <span>{preset.name}</span>
+                </button>
+              ))}
             </div>
           )}
 
@@ -315,7 +309,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             const input = document.getElementById('double-exposure-file-input-mobile');
                             if (input) input.click();
                           }}
-                          className="px-2 py-1 bg-yellow-300 border-2 border-black text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 bg-[#e0d8b9] border-2 border-black text-[10px] font-bold cursor-pointer"
                         >
                           Replace
                         </button>
@@ -648,20 +642,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside 
       id="control-sidebar"
-      className="w-full lg:w-[380px] bg-[#dfdfdf] border-t-2 lg:border-t-0 lg:border-r-[3px] border-black flex flex-col h-full overflow-y-auto select-none"
+      className="w-full lg:w-[380px] bg-[#f5f2ea] border-t-2 lg:border-t-0 lg:border-r-[3px] border-black flex flex-col h-full overflow-y-auto select-none"
     >
-      <div className="p-4 border-b-2 border-black bg-[#c0c0c0] shadow-sm flex flex-col gap-2">
+      <div className="p-4 border-b-2 border-black bg-[#efede5] shadow-sm flex flex-col gap-2">
         <h2 className="text-black font-retro text-[12px] tracking-wider flex items-center gap-2 uppercase">
           <Settings className="w-4 h-4 text-black" />
-          Control Panel
+          Edit photo
         </h2>
         {mode === 'collage' && selectedCardId && (
-          <div className="flex flex-col gap-2 bg-cyan-300 border-2 border-black p-2.5 brutal-shadow">
+          <div className="flex flex-col gap-2 bg-[#d7dfd0] border-2 border-black p-2.5 brutal-shadow">
             <div className="text-[11px] font-bold text-black uppercase tracking-wide">
               Editing Selected Card
             </div>
             {onReplaceCardImage && selectedCard && (
-              <label className="flex items-center justify-center gap-2 bg-yellow-300 hover:bg-yellow-200 border-2 border-black px-3 py-1 text-[11px] text-black font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] cursor-pointer transition-all">
+              <label className="flex items-center justify-center gap-2 bg-[#e0d8b9] hover:bg-[#eae1c6] border-2 border-black px-3 py-1 text-[11px] text-black font-extrabold uppercase tracking-wider shadow-sm cursor-pointer transition-all">
                 <ImageIcon className="w-3.5 h-3.5 text-black" />
                 <span>Replace Photo</span>
                 <input
@@ -689,11 +683,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
               onClick={() => toggleSection('mockups')}
-              className="w-full px-4 py-3 bg-yellow-300 hover:bg-yellow-200 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
+              className="w-full px-4 py-3 bg-[#e0d8b9] hover:bg-[#eae1c6] border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
               <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
                 <ImageIcon className="w-4 h-4 text-black" />
-                Retro Mockup Scenes
+                Collage templates
               </span>
               {openSections.mockups ? <ChevronUp className="w-4 h-4 text-black" /> : <ChevronDown className="w-4 h-4 text-black" />}
             </button>
@@ -701,7 +695,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {openSections.mockups && (
               <div className="p-4 space-y-3 animate-fade-in text-slate-800">
                 <p className="text-[11px] font-mono text-black leading-relaxed">
-                  Choose a gorgeous pre-built 90s aesthetic mockup scene to place your photos into:
+                  Choose a ready-made composition.
                 </p>
                 <div className="grid grid-cols-1 gap-2">
                   {MOCKUP_PRESETS.map((mockup) => {
@@ -744,11 +738,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
               onClick={() => toggleSection('presets')}
-              className="w-full px-4 py-3 bg-[#c0c0c0] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
+              className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
               <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
                 <Sparkles className="w-4 h-4 text-black" />
-                Retro Filters
+                Film filters
               </span>
               {openSections.presets ? <ChevronUp className="w-4 h-4 text-black" /> : <ChevronDown className="w-4 h-4 text-black" />}
             </button>
@@ -756,25 +750,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {openSections.presets && (
               <div className="p-4 space-y-3 animate-fade-in">
                 <div className="grid grid-cols-2 gap-2">
-                  {FILTER_PRESETS.map((preset) => {
-                    const isSelected = selectedCard?.filter.presetName === preset.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        onClick={() => handleApplyPreset(preset.id)}
-                        className={`
-                          p-2.5 text-left transition-all cursor-pointer border-2 border-black flex flex-col justify-between h-[68px]
-                          ${isSelected 
-                            ? 'bg-yellow-300 border-black text-black brutal-shadow' 
-                            : 'bg-white border-black hover:bg-slate-100 text-black'
-                          }
-                        `}
-                      >
-                        <span className="font-bold text-xs leading-tight">{preset.name}</span>
-                        <span className="text-[10px] text-slate-400 line-clamp-1">{preset.description}</span>
-                      </button>
-                    );
-                  })}
+                  {FILTER_PRESETS.map((preset) => (
+                    <button key={preset.id} aria-pressed={selectedCard?.filter.presetName === preset.id} title={preset.description} onClick={() => handleApplyPreset(preset.id)} className="filter-preview">
+                      {selectedCard && <img src={selectedCard.imageUrl} alt="" style={{ filter: presetPreview(preset.settings) }} />}
+                      <span>{preset.name}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
@@ -788,7 +769,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
               onClick={() => toggleSection('doubleExposure')}
-              className="w-full px-4 py-3 bg-[#c0c0c0] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
+              className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
               <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
                 <ImageIcon className="w-4 h-4 text-black" />
@@ -800,7 +781,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {openSections.doubleExposure && (
               <div className="p-4 space-y-4 animate-fade-in">
                 {/* 1. Toggle Switch */}
-                <div className="flex items-center justify-between p-3 bg-slate-50 border-2 border-black shadow-[2px_2px_0px_0px_#000]">
+                <div className="flex items-center justify-between p-3 bg-slate-50 border-2 border-black shadow-sm">
                   <div className="space-y-0.5">
                     <label className="text-xs font-bold text-slate-800 cursor-pointer" htmlFor="double-exposure-toggle">
                       Double Exposure Mode
@@ -1010,7 +991,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
               onClick={() => toggleSection('filters')}
-              className="w-full px-4 py-3 bg-[#c0c0c0] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
+              className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
               <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
                 <Sliders className="w-4 h-4 text-black" />
@@ -1135,7 +1116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
               onClick={() => toggleSection('frame')}
-              className="w-full px-4 py-3 bg-[#c0c0c0] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
+              className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
               <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
                 <Compass className="w-4 h-4 text-black" />
@@ -1252,11 +1233,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
               onClick={() => toggleSection('caption')}
-              className="w-full px-4 py-3 bg-[#c0c0c0] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
+              className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
               <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
                 <Type className="w-4 h-4 text-black" />
-                Handwritten Caption
+                Captiontion
               </span>
               {openSections.caption ? <ChevronUp className="w-4 h-4 text-black" /> : <ChevronDown className="w-4 h-4 text-black" />}
             </button>
@@ -1389,7 +1370,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
               onClick={() => toggleSection('collage')}
-              className="w-full px-4 py-3 bg-[#c0c0c0] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
+              className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
               <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
                 <Layout className="w-4 h-4 text-black" />
@@ -1518,8 +1499,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Aesthetic Workspace Branding */}
-      <div className="p-4 border-t-2 border-black text-center text-black font-pixel text-[15px] bg-[#c0c0c0] tracking-wider uppercase">
-        POLAFRAME SYSTEM CORE V1.95
+      <div className="p-4 border-t-2 border-black text-center text-black font-pixel text-[15px] bg-[#efede5] tracking-wider uppercase">
+        Stilltape · Photo studio
       </div>
     </aside>
   );
