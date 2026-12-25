@@ -73,6 +73,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
       } else {
         onAddCard(file);
       }
+      e.target.value = "";
     }
   };
 
@@ -126,7 +127,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
   return (
     <div 
       id="workspace-container"
-      className="flex-1 flex flex-col items-center justify-center p-3 md:p-6 bg-[#008080] retro-grid relative overflow-y-auto min-h-0"
+      className="flex-1 flex flex-col items-center justify-center p-3 md:p-6 bg-[#e0e5d9] retro-grid relative overflow-y-auto min-h-0"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -142,8 +143,8 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 
       {/* Drag & Drop Overlay */}
       {isDraggingOver && (
-        <div className="absolute inset-0 bg-yellow-300/90 border-[6px] border-double border-black z-50 flex flex-col items-center justify-center pointer-events-none transition-all brutal-shadow">
-          <Upload className="w-16 h-16 text-black animate-bounce mb-4" />
+        <div className="absolute inset-0 bg-[#ead3a0]/90 border-[6px] border-double border-black z-50 flex flex-col items-center justify-center pointer-events-none transition-all brutal-shadow">
+          <Upload className="w-16 h-16 text-black  mb-4" />
           <p className="text-black text-xl font-pixel uppercase tracking-widest font-bold">Drop your photo here!</p>
           <p className="text-black text-sm font-mono mt-1">Supports PNG, JPG, JPEG, WEBP</p>
         </div>
@@ -156,43 +157,29 @@ export const Workspace: React.FC<WorkspaceProps> = ({
             /* Upload Placeholder - 90s brutalist retro */
             <button
               onClick={triggerFileInput}
-              className="p-8 border-4 border-black rounded-none bg-[#c0c0c0] flex flex-col items-center justify-center gap-4 group cursor-pointer hover:bg-[#dfdfdf] transition-all duration-100 w-full max-w-md aspect-square text-center brutal-shadow"
+              className="upload-card p-8 border-4 border-black rounded-none bg-[#efede5] flex flex-col items-center justify-center gap-4 group cursor-pointer hover:bg-[#f3ead9] transition-all duration-100 w-full max-w-md aspect-[4/3] text-center brutal-shadow"
             >
-              <div className="w-16 h-16 bg-white border-2 border-black rounded-none flex items-center justify-center group-hover:bg-yellow-300 group-hover:text-black text-black transition-all duration-100 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+              <div className="w-16 h-16 bg-white border-2 border-black rounded-none flex items-center justify-center group-hover:bg-[#ead3a0] group-hover:text-black text-black transition-all duration-100 shadow-sm">
                 <Upload className="w-8 h-8" />
               </div>
               <div className="space-y-2">
-                <h3 className="font-pixel text-[18px] uppercase tracking-wider text-black font-bold">CLICK TO UPLOAD PHOTO</h3>
+                <h3 className="font-pixel text-[18px] uppercase tracking-wider text-black font-bold">Choose a photo</h3>
                 <p className="text-xs font-mono text-black/85 max-w-xs mx-auto leading-relaxed">
-                  [DRAG & DROP IMAGE FILE HERE]<br/>
-                  SUPPORTS PNG, JPG, WEBP • MAX 10MB
+                  Drop an image here, or browse files.<br/>
+                  JPG, PNG or WebP
                 </p>
               </div>
             </button>
           ) : (
             /* Active Polaroid Render */
             <div className="w-full flex flex-col items-center gap-6">
-              <div className="relative group/card p-4">
-                {/* Visual guidelines */}
+              <div className="relative p-4">
                 <PolaroidCard card={selectedCard} isSelected={true} />
-                
-                {/* Hover swap trigger */}
-                <button
-                  onClick={triggerFileInput}
-                  className="absolute inset-0 bg-black/10 opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 rounded-none flex flex-col items-center justify-center gap-2 text-white cursor-pointer"
-                >
-                  <div className="bg-black/80 px-4 py-2 rounded-none border-2 border-white flex items-center gap-2 text-xs font-semibold">
-                    <Upload className="w-4 h-4" />
-                    <span>Replace Photo</span>
-                  </div>
-                </button>
               </div>
-
-              {/* Quick tip */}
-              <div className="flex items-center gap-2 text-yellow-300 text-xs font-mono uppercase font-bold bg-black px-4 py-1.5 border-2 border-black shadow-[2px_2px_0px_0px_rgba(255,255,255,1)]">
-                <Info className="w-4 h-4 text-yellow-300" />
-                <span>Hover card to replace, or use left controls to adjust filters</span>
-              </div>
+              <button onClick={triggerFileInput} className="replace-photo-button">
+                <Upload className="w-4 h-4" />
+                Replace photo
+              </button>
             </div>
           )}
         </div>
@@ -201,17 +188,17 @@ export const Workspace: React.FC<WorkspaceProps> = ({
         <div className="w-full max-w-5xl flex flex-col gap-4">
           
           {/* Collage Toolbar - Grey 90s system control bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#c0c0c0] border-3 border-black p-3 md:p-4 rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#efede5] border-3 border-black p-3 md:p-4 rounded-none shadow-md">
             <div className="flex items-center gap-3">
               <button
                 onClick={triggerFileInput}
-                className="flex items-center gap-2 bg-yellow-300 hover:bg-yellow-200 text-black font-extrabold text-xs px-4 md:px-5 py-2 md:py-2.5 rounded-none border-2 border-black brutal-shadow transition-all cursor-pointer uppercase tracking-wider font-pixel"
+                className="flex items-center gap-2 bg-[#ead3a0] hover:bg-[#dfe6d5] text-black font-extrabold text-xs px-4 md:px-5 py-2 md:py-2.5 rounded-none border-2 border-black brutal-shadow transition-all cursor-pointer uppercase tracking-wider font-pixel"
               >
                 <Plus className="w-4 h-4 text-black" />
                 Add Photo Card
               </button>
               {cards.length > 0 && (
-                <span className="text-black font-mono text-[11px] uppercase tracking-wider font-bold bg-white px-2.5 py-1 border-2 border-black shadow-[2px_2px_0px_0px_#000]">
+                <span className="text-black font-mono text-[11px] uppercase tracking-wider font-bold bg-white px-2.5 py-1 border-2 border-black shadow-sm">
                   {cards.length} Card{cards.length > 1 ? 's' : ''}
                 </span>
               )}
@@ -219,7 +206,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 
             {/* Quick Selected Card Action Bar */}
             {selectedCardId && (
-              <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 md:p-2 rounded-none border-2 border-black animate-fade-in text-xs text-black shadow-[2px_2px_0px_0px_#000]">
+              <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 md:p-2 rounded-none border-2 border-black animate-fade-in text-xs text-black shadow-sm">
                 <span className="px-1.5 font-pixel text-[11px] md:text-[13px] text-black border-r-2 border-black mr-1 uppercase font-bold">
                   Card:
                 </span>
@@ -230,7 +217,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
                     <button
                       onClick={() => replaceFileInputRef.current?.click()}
                       title="Replace Selected Photo"
-                      className="p-1 hover:bg-yellow-300 hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer flex items-center gap-1 text-[10px] md:text-[11px] font-bold"
+                      className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer flex items-center gap-1 text-[10px] md:text-[11px] font-bold"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Replace</span>
@@ -259,7 +246,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
                     }
                   }}
                   title="Rotate 15° Right"
-                  className="p-1 hover:bg-yellow-300 hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
+                  className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
                 >
                   <RotateCw className="w-3.5 h-3.5" />
                 </button>
@@ -273,7 +260,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
                     }
                   }}
                   title="Scale Up"
-                  className="p-1 hover:bg-yellow-300 hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
+                  className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
                 </button>
@@ -282,14 +269,14 @@ export const Workspace: React.FC<WorkspaceProps> = ({
                 <button
                   onClick={() => onUpdateCardLayers(selectedCardId, 'up')}
                   title="Bring Forward"
-                  className="p-1 hover:bg-yellow-300 hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
+                  className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => onUpdateCardLayers(selectedCardId, 'down')}
                   title="Send Backward"
-                  className="p-1 hover:bg-yellow-300 hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
+                  className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
                 </button>
@@ -309,21 +296,21 @@ export const Workspace: React.FC<WorkspaceProps> = ({
           {cards.length === 0 ? (
             /* Collage Empty State - standalone beautiful 90s OS box */
             <div className="w-full flex items-center justify-center py-8">
-              <div className="bg-[#c0c0c0] p-5 md:p-6 rounded-none border-[3px] border-black brutal-shadow w-full max-w-sm flex flex-col items-center">
-                <div className="w-full bg-[#000080] text-white text-xs px-2 py-1 font-retro tracking-wide flex justify-between items-center mb-4 select-none">
-                  <span>POLAFRAME DESKTOP INSTRUCTION</span>
-                  <span className="font-bold cursor-pointer">X</span>
+              <div className="bg-[#efede5] p-5 md:p-6 rounded-none border-[3px] border-black brutal-shadow w-full max-w-sm flex flex-col items-center">
+                <div className="w-full bg-[#294d39] text-white text-xs px-2 py-1 font-retro tracking-wide flex justify-between items-center mb-4 select-none">
+                  <span>Your collage</span>
+
                 </div>
                 <button
                   onClick={triggerFileInput}
                   className="group flex flex-col items-center cursor-pointer text-center"
                 >
-                  <div className="w-16 h-16 rounded-none bg-white border-2 border-black group-hover:bg-yellow-300 group-hover:text-black flex items-center justify-center text-black transition-all duration-100 mb-4 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                  <div className="w-16 h-16 rounded-none bg-white border-2 border-black group-hover:bg-[#ead3a0] group-hover:text-black flex items-center justify-center text-black transition-all duration-100 mb-4 shadow-sm">
                     <Plus className="w-8 h-8" />
                   </div>
                   <h3 className="text-black font-pixel text-[15px] md:text-[17px] uppercase tracking-wide font-bold">Start Your Photo Pack</h3>
                   <p className="text-black text-xs font-mono mt-2 leading-relaxed max-w-xs">
-                    Click here to open the camera files and scatter your first Polaroid photo card on this digital tabletop board!
+                    Choose a photo to start arranging your collage.
                   </p>
                 </button>
               </div>
@@ -392,7 +379,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 
           {/* Tabletop footer instructions */}
           <div className="flex items-center gap-2 justify-center text-white text-[10px] md:text-[12px] font-mono font-bold bg-black/40 px-3 py-2 border-2 border-black/10 text-center">
-            <Info className="w-4 h-4 text-yellow-300 shrink-0" />
+            <Info className="w-4 h-4 text-[#ead3a0] shrink-0" />
             <span>DRAG CARDS TO REPOSITION • CLICK CARD TO EDIT • DOUBLE EXPOSURE & TINTS SUPPORTED</span>
           </div>
         </div>

@@ -1,4 +1,4 @@
-# POLA Frame
+# Stilltape
 
 Free web app that turns photos into retro instant prints: vintage film filters, paper frames, handwritten captions, collage boards and HD export. Everything runs in the browser, so photos never leave the user's device.
 
@@ -22,11 +22,6 @@ npm run lint       # type-check
 
 Deployed on Vercel. `vercel.json` adds trailing slashes (`/editor` → `/editor/`) and long cache headers for built assets.
 
-## Before launch on a custom domain
+## Domain
 
-Replace `https://pola-frame.vercel.app` with your domain in:
-
-- `index.html` and `editor/index.html` (canonical and `og:` tags)
-- `public/robots.txt` and `public/sitemap.xml`
-
-Then claim the domain in Pinterest (Settings → Claimed accounts) and paste the `p:domain_verify` tag into `index.html`.
+Production canonical URL: https://www.stilltape.com/. The landing page and editor use the same domain in their metadata and sitemap.

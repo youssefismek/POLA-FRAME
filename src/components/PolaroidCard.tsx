@@ -212,7 +212,7 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
       className={`
         ${framePreset.bgClass}
         p-4 pb-14 rounded-none relative select-none overflow-hidden
-        ${isSelected && isCollageMode ? 'border-[3px] border-[#ff00ff] shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] scale-[1.04] z-50' : 'border-[2px] border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,0.65)]'}
+        ${isSelected && isCollageMode ? 'border-[3px] border-[#a93b26] shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] scale-[1.04] z-50' : 'border-[2px] border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,0.65)]'}
         ${isCollageMode ? 'hover:scale-[1.02] cursor-move transition-transform' : ''}
       `}
     >

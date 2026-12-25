@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>POLA Frame – Free Retro Instant Photo Frame Maker Online</title>
+  <title>Stilltape – Free Retro Instant Photo Frame Maker Online</title>
   <meta name="description" content="Turn any photo into a retro instant print. Vintage film filters, paper frames, handwritten captions and collage boards. Free, no sign-up, and your photos never leave your device." />
-  <link rel="canonical" href="https://pola-frame.vercel.app/" />
-  <meta name="theme-color" content="#008080" />
+  <link rel="canonical" href="https://www.stilltape.com/" />
+  <meta name="theme-color" content="#f3ead9" />
   <meta name="color-scheme" content="light" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
   <!-- Open Graph (Facebook, Pinterest, WhatsApp, iMessage) -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="POLA Frame" />
-  <meta property="og:title" content="POLA Frame – Turn Any Photo Into a Retro Instant Print" />
+  <meta property="og:site_name" content="Stilltape" />
+  <meta property="og:title" content="Stilltape – Turn Any Photo Into a Retro Instant Print" />
   <meta property="og:description" content="Vintage film filters, paper frames and handwritten captions. Free, in your browser, no sign-up." />
-  <meta property="og:url" content="https://pola-frame.vercel.app/" />
-  <meta property="og:image" content="https://pola-frame.vercel.app/og-image.png" />
+  <meta property="og:url" content="https://www.stilltape.com/" />
+  <meta property="og:image" content="https://www.stilltape.com/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Three retro instant photo prints with handwritten captions" />
+  <meta property="og:image:alt" content="Three vintage instant photos arranged on a green cutting mat" />
   <meta name="twitter:card" content="summary_large_image" />
   <!-- Pinterest: after claiming your site, paste your verification tag here -->
   <!-- <meta name="p:domain_verify" content="YOUR_CODE" /> -->
 
-  <link rel="preload" as="image" href="/hero/mat.webp" media="(min-width: 1001px)" />
+  <link rel="preload" as="image" href="/hero/scrapbook-desk.webp" />
   <link rel="preload" as="image" href="/hero/paper.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,8 +37,8 @@
     "@graph": [
       {
         "@type": "WebApplication",
-        "name": "POLA Frame",
-        "url": "https://pola-frame.vercel.app/",
+        "name": "Stilltape",
+        "url": "https://www.stilltape.com/",
         "applicationCategory": "PhotographyApplication",
         "operatingSystem": "Any (web browser)",
         "description": "Free online tool that turns photos into retro instant prints with vintage filters, paper frames and handwritten captions.",
@@ -47,9 +47,9 @@
       {
         "@type": "FAQPage",
         "mainEntity": [
-          { "@type": "Question", "name": "Is POLA Frame free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. You can edit and download your prints for free, with no account." } },
+          { "@type": "Question", "name": "Is Stilltape free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. You can edit and download your prints for free, with no account." } },
           { "@type": "Question", "name": "Are my photos uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. Everything happens in your browser, so your photos stay on your device." } },
-          { "@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. POLA Frame works in mobile browsers on iPhone and Android, with no app to install." } },
+          { "@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Stilltape works in mobile browsers on iPhone and Android, with no app to install." } },
           { "@type": "Question", "name": "What can I use the prints for?", "acceptedAnswer": { "@type": "Answer", "text": "Instagram and Pinterest posts, scrapbooks, birthday and wedding cards, mood boards, or printing them at home." } },
           { "@type": "Question", "name": "Which photo formats can I use?", "acceptedAnswer": { "@type": "Answer", "text": "JPG, PNG and WebP images. Downloads are high-resolution PNG files." } }
         ]
@@ -60,16 +60,16 @@
 
   <style>
     :root {
-      --teal: #008080;
-      --teal-dark: #006666;
-      --yellow: #fde047;
-      --pink: #ff00a0;
-      --cyan: #67e8f9;
-      --paper: #faf9f6;
-      --cream: #f4ebd0;
-      --ink: #111111;
-      --grey: #dfdfdf;
-      --muted: #4b5563;
+      --teal: #294d39;
+      --teal-dark: #213b2e;
+      --yellow: #e8bb65;
+      --pink: #a93b26;
+      --cyan: #b4c9a6;
+      --paper: #faf5e9;
+      --cream: #eaddc6;
+      --ink: #242322;
+      --grey: #f3ead9;
+      --muted: #55514a;
       --shadow: 4px 4px 0 var(--ink);
       --shadow-lg: 7px 7px 0 var(--ink);
     }
@@ -108,7 +108,7 @@
     .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; }
     .logo { display: flex; align-items: center; gap: 6px; text-decoration: none; }
     .logo span {
-      font-family: "Rubik Mono One", sans-serif; font-size: 13px; letter-spacing: .12em;
+      font-family: "Rubik Mono One", "Arial Black", sans-serif; font-size: 17px; letter-spacing: -.04em; font-weight:900;
       padding: 4px 12px; border: 2px solid var(--ink);
     }
     .logo span:first-child { background: var(--yellow); transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--pink); }
@@ -118,87 +118,44 @@
     .nav a.link:hover { text-decoration: underline; text-decoration-thickness: 2px; }
     @media (max-width: 720px) { .nav a.link { display: none; } }
 
-    /* Hero: top-down cutting mat scene. Objects are cut-out photos in /hero/;
-       all shadows are added here so they share one light source (top left). */
-    .hero {
-      position: relative; overflow: hidden;
-      background: #2c6e52 url("/hero/mat.webp") center / cover no-repeat;
-      border-bottom: 3px solid var(--ink);
+    /* The original scrapbook scene: a real desk photograph and a separate, editable paper note. */
+    .hero { background:#294d39; position:relative; overflow:hidden; border-bottom:3px solid var(--ink); }
+    .scene { position:relative; aspect-ratio: 1.78; max-width:1920px; margin:auto; container-type:inline-size; }
+    .desk { position:absolute; inset:0; }
+    .desk img { width:100%; height:100%; object-fit:cover; object-position:center; }
+    .paper { position:absolute; left:5.5%; top:7%; width:46%; height:86%; z-index:2;
+      border-style:solid; border-color:transparent; border-width:6.25cqw 7.6cqw 3.6cqw;
+      border-image:url("/hero/paper.webp") 14% 22% 8% fill / 6.25cqw 7.6cqw 3.6cqw stretch;
+      filter:drop-shadow(2px 4px 2px #0005) drop-shadow(8px 16px 14px #0004); }
+    .paper-lines { position:absolute; left:-4.4cqw; right:-5.6cqw; top:-1.2cqw; bottom:-1cqw; pointer-events:none; background:
+      linear-gradient(90deg,transparent 2.6cqw,#a93b2638 2.6cqw,#a93b2638 calc(2.6cqw + 1px),transparent calc(2.6cqw + 1px)),
+      repeating-linear-gradient(transparent 0 2.05cqw,#294d3910 2.05cqw calc(2.05cqw + 1px)); mix-blend-mode:multiply; }
+    .paper-text { position:absolute; left:-1.2cqw; right:-2.6cqw; top:50%; transform:translateY(-50%); }
+    .hero h1 { font-family:"Rubik Mono One","Arial Black",sans-serif; font-weight:900; text-transform:uppercase;
+      font-size:3.3cqw; line-height:1.12; letter-spacing:-.045em; margin:0 0 1.7cqw; color:var(--ink); }
+    .hero h1 em { font-style:normal; background:linear-gradient(transparent 55%,var(--yellow) 55%,var(--yellow) 94%,transparent 94%);
+      -webkit-box-decoration-break:clone; box-decoration-break:clone; padding:0 .04em; }
+    .hero p.lead { color:#332f2b; font-size:1.4cqw; line-height:1.5; margin:0 0 2cqw; max-width:31cqw; }
+    .hero .btn { font-size:1.15cqw; min-height:0; padding:1.25cqw 1.8cqw; border-width:2px; box-shadow:4px 4px 0 var(--ink); }
+    .hero-note { margin:1.2cqw 0 0; font-size:1cqw; font-weight:600; color:#5d4b3b; }
+    @media(max-width:1000px) {
+      .scene { aspect-ratio:auto; padding:24px 16px 0; container-type:normal;
+        background:repeating-linear-gradient(0deg,transparent 0 39px,#d4e1e016 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#d4e1e016 39px 40px),#294d39; }
+      .paper { position:relative; left:auto; top:auto; width:100%; max-width:580px; height:auto; margin:0 auto;
+        border-width:54px 40px 34px; border-image-width:54px 40px 34px; }
+      .paper-lines { display:none; }
+      .paper-text { position:static; transform:none; padding:6px 0 5px; }
+      .hero h1 { font-size:clamp(28px,7.2vw,43px); margin-bottom:14px; }
+      .hero p.lead { font-size:16px; max-width:none; margin-bottom:20px; }
+      .hero .btn { font-size:13px; padding:14px 12px; width:100%; }
+      .hero-note { font-size:11px; margin-top:14px; text-align:center; }
+      .desk { position:relative; inset:auto; margin:8px auto 0; width:100%; max-width:550px; aspect-ratio:1.05; overflow:hidden; }
+      .desk img { width:100%; height:100%; object-fit:cover; object-position:right center; }
     }
-    .scene { position: relative; width: 100%; aspect-ratio: 1672 / 941; margin: 0 auto; container-type: inline-size; }
-    .leaf-shadow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; opacity: .30; mix-blend-mode: multiply; }
-
-    .it { position: absolute; }
-    .it img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
-    .lift-print { filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.35)) drop-shadow(6px 12px 12px rgba(0,0,0,.28)); }
-    .lift-low   { filter: drop-shadow(2px 3px 2px rgba(0,0,0,.42)) drop-shadow(5px 9px 9px rgba(0,0,0,.2)); }
-    .lift-flat  { filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.4)); }
-    .lift-high  { filter: drop-shadow(3px 6px 4px rgba(0,0,0,.45)) drop-shadow(10px 20px 18px rgba(0,0,0,.3)); }
-
-    /* Positions match the reference layout (percent of the scene) */
-    .i-coffee  { left: 51.6%; top: 11.6%; width: 18.6%; z-index: 3; }
-    .i-sunsets { left: 66.2%; top: 7.4%;  width: 17.6%; z-index: 4; } .i-sunsets img { transform: rotate(4deg); }
-    .i-friends { left: 73.2%; top: 38.6%; width: 17.6%; z-index: 3; } .i-friends img { transform: rotate(4deg); }
-    .i-clip-s  { left: 86.2%; top: 19.3%; width: 3.3%;  z-index: 2; }
-    .i-clip-p  { left: 68.9%; top: 56.5%; width: 3%;    z-index: 4; } .i-clip-p img { transform: rotate(-40deg); }
-    .i-label   { left: 54.2%; top: 60.1%; width: 12.6%; z-index: 4; } .i-label img { transform: rotate(-4deg); }
-    .i-pencil  { left: 47.6%; top: 62.6%; width: 21.5%; z-index: 6; } .i-pencil img { transform: rotate(11deg); }
-    .i-eraser  { left: 66.3%; top: 73.5%; width: 6.5%;  z-index: 5; } .i-eraser img { transform: rotate(60deg); }
-    .i-ruler   { left: 58.3%; top: 81.5%; width: 40%;   z-index: 2; } .i-ruler img { transform: rotate(-14deg); }
-    .i-camera  { left: -1.8%; top: 82%;   width: 15.5%; z-index: 6; } .i-camera img { transform: rotate(22deg); }
-
-    /* Torn paper note: 9-slice so the tape and torn edges keep their shape */
-    .paper {
-      position: absolute; left: 7.5%; top: 7.2%; width: 44.9%; height: 79.4%; z-index: 2;
-      border-style: solid; border-color: transparent;
-      border-width: 6.25cqw 7.6cqw 3.6cqw;
-      border-image: url("/hero/paper.webp") 14% 22% 8% fill / 6.25cqw 7.6cqw 3.6cqw stretch;
-      filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.3)) drop-shadow(6px 12px 14px rgba(0,0,0,.28));
-    }
-    .paper-lines { position: absolute; left: -4.4cqw; right: -5.6cqw; top: -1.2cqw; bottom: -1cqw; pointer-events: none;
-      background:
-        linear-gradient(90deg, transparent 2.6cqw, rgba(220,38,38,.35) 2.6cqw, rgba(220,38,38,.35) calc(2.6cqw + 1px), transparent calc(2.6cqw + 1px)),
-        repeating-linear-gradient(transparent 0 2.05cqw, rgba(30,64,175,.08) 2.05cqw calc(2.05cqw + 1px));
-      mix-blend-mode: multiply; }
-    .paper-text { position: absolute; left: -1.2cqw; right: -2.6cqw; top: 2.1cqw; }
-    .hero h1 {
-      margin: 0 0 2.2cqw; color: var(--ink);
-      font-family: "Rubik Mono One", sans-serif; font-weight: 400;
-      font-size: 2.62cqw; line-height: 1.2; letter-spacing: -.01em;
-    }
-    .hero h1 em { font-style: normal; background: linear-gradient(transparent 48%, var(--yellow) 48%, var(--yellow) 94%, transparent 94%); padding: 0 .08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-    .hero p.lead { color: #1f2328; font-size: 1.48cqw; line-height: 1.4; margin: 0 0 2.6cqw; max-width: 33cqw; }
-    .hero .btn { font-size: 1.45cqw; min-height: 0; padding: 1.5cqw 2.6cqw; border-width: .2cqw; box-shadow: .35cqw .35cqw 0 var(--ink); }
-
-    /* Phones and small tablets: paper on top, desk objects below */
-    @media (max-width: 1000px) {
-      .hero { background-image: url("/hero/mat-small.webp"); background-size: auto 100%; background-position: left top; }
-      .scene { aspect-ratio: auto; container-type: normal; padding: 40px 16px 0; }
-      .paper {
-        position: relative; left: auto; top: auto; width: 100%; max-width: 560px; height: auto; margin: 0 auto;
-        border-width: 54px 40px 34px; border-image-width: 54px 40px 34px;
-      }
-      .paper-lines { display: none; }
-      .paper-text { position: static; padding: 4px 0 6px; }
-      .hero h1 { font-size: clamp(22px, 6.4vw, 34px); margin-bottom: 14px; }
-      .hero p.lead { font-size: 16px; max-width: none; margin-bottom: 20px; }
-      .hero .btn { font-size: 15px; padding: 14px 20px; border-width: 3px; box-shadow: var(--shadow); width: 100%; }
-      .desk { position: relative; width: 100%; max-width: 480px; aspect-ratio: 1 / 1.08; margin: 18px auto 0; }
-      .i-coffee  { left: 2%;  top: 6%;  width: 41%; }
-      .i-sunsets { left: 50%; top: 2%;  width: 38%; }
-      .i-friends { left: 52%; top: 45%; width: 40%; }
-      .i-clip-s  { left: 90%; top: 10%; width: 7%; }
-      .i-clip-p  { left: 38%; top: 58%; width: 6.5%; }
-      .i-label   { left: 2%;  top: 58%; width: 34%; }
-      .i-pencil  { left: 6%;  top: 66%; width: 46%; }
-      .i-eraser  { left: 38%; top: 86%; width: 13%; }
-      .desk .i-ruler, .desk .i-camera { display: none; }
-    }
-
     /* Sections */
     section { padding: 72px 0; border-bottom: 3px solid var(--ink); }
     .section-title {
-      font-family: "Rubik Mono One", sans-serif; font-weight: 400;
+      font-family: "Rubik Mono One", "Arial Black", sans-serif; font-weight: 800;
       font-size: clamp(22px, 3.4vw, 34px); line-height: 1.15; margin: 0 0 12px;
     }
     .section-sub { color: var(--muted); font-size: 18px; max-width: 40em; margin: 0 0 40px; }
@@ -209,7 +166,7 @@
     .step::before {
       counter-increment: step; content: counter(step);
       display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px;
-      font-family: "Rubik Mono One", sans-serif; font-size: 18px; background: var(--yellow); border: 3px solid var(--ink);
+      font-family: "Rubik Mono One", "Arial Black", sans-serif; font-size: 18px; background: var(--yellow); border: 3px solid var(--ink);
     }
     .step:nth-child(2)::before { background: var(--cyan); }
     .step:nth-child(3)::before { background: var(--pink); color: #fff; }
@@ -223,6 +180,7 @@
     .card .icon { width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--ink); margin-bottom: 14px; font-size: 22px; }
     .card h3 { margin: 0 0 6px; font-size: 19px; }
     .card p { margin: 0; color: var(--muted); }
+    .card-link { display:inline-block; margin-top:12px; font-weight:700; color:#a93b26; }
 
     /* Swatches */
     .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
@@ -238,7 +196,7 @@
     .faq details { background: #fff; border: 3px solid var(--ink); box-shadow: var(--shadow); margin-bottom: 14px; }
     .faq summary { cursor: pointer; list-style: none; padding: 18px 52px 18px 20px; font-weight: 700; font-size: 18px; position: relative; }
     .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-family: "Rubik Mono One", sans-serif; font-size: 20px; }
+    .faq summary::after { content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-family: "Rubik Mono One", "Arial Black", sans-serif; font-size: 20px; }
     .faq details[open] summary::after { content: "–"; }
     .faq summary:focus-visible { outline: 3px solid var(--pink); outline-offset: -3px; }
     .faq details p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
@@ -266,7 +224,7 @@
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="logo" href="/" aria-label="POLA Frame home"><span>Pola</span><span>Frame</span></a>
+      <a class="logo" href="/" aria-label="Stilltape home"><span>still</span><span>tape</span></a>
       <nav class="nav" aria-label="Main">
         <a class="link" href="#how">How it works</a>
         <a class="link" href="#features">Features</a>
@@ -282,44 +240,23 @@
         <div class="paper">
           <div class="paper-lines" aria-hidden="true"></div>
           <div class="paper-text">
-            <h1>Turn any photo into a <em>retro instant print</em></h1>
-            <p class="lead">Add vintage film filters, a paper frame and a handwritten caption, then download your print in HD. It takes about 30 seconds and works right in your browser.</p>
-            <a class="btn btn--pink" href="/editor/">Make your print →</a>
+            <h1>Make every photo <em>feel like film.</em></h1>
+            <p class="lead">Turn everyday photos into vintage instant prints. Add film filters, paper frames and handwritten captions — all from your browser.</p>
+            <a class="btn btn--pink" href="/editor/">Make your first print →</a>
+            <p class="hero-note">Free · No sign-up · Photos stay yours</p>
           </div>
         </div>
 
-        <div class="desk" aria-hidden="true">
-          <div class="it lift-print i-coffee"><img src="/hero/coffee.webp" width="660" height="911" alt="" fetchpriority="high"></div>
-          <div class="it lift-print i-sunsets"><img src="/hero/sunsets.webp" width="640" height="852" alt="" fetchpriority="high"></div>
-          <div class="it lift-print i-friends"><img src="/hero/friends.webp" width="660" height="834" alt=""></div>
-          <div class="it lift-flat i-clip-s"><img src="/hero/clip-silver.webp" width="130" height="177" alt=""></div>
-          <div class="it lift-flat i-clip-p"><img src="/hero/clip-pink.webp" width="150" height="199" alt=""></div>
-          <div class="it lift-flat i-label"><img src="/hero/hdlabel.webp" width="440" height="162" alt=""></div>
-          <div class="it lift-low i-ruler"><img src="/hero/ruler.webp" width="1400" height="136" alt="" loading="lazy"></div>
-          <div class="it lift-low i-eraser"><img src="/hero/eraser.webp" width="240" height="206" alt=""></div>
-          <div class="it lift-low i-pencil"><img src="/hero/pencil.webp" width="900" height="769" alt=""></div>
-          <div class="it lift-high i-camera"><img src="/hero/camera.webp" width="560" height="316" alt="" loading="lazy"></div>
+        <div class="desk">
+          <img class="hero-image" src="/hero/scrapbook-desk.webp" alt="Three vintage instant photos on a green cutting mat, with masking tape, film and stationery" fetchpriority="high" width="1536" height="1024">
         </div>
-
-        <svg class="leaf-shadow" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1672 941">
-          <defs><filter id="leafblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter></defs>
-          <g fill="#000" filter="url(#leafblur)">
-            <ellipse cx="60" cy="60" rx="170" ry="44" transform="rotate(35 60 60)"/>
-            <ellipse cx="210" cy="20" rx="120" ry="30" transform="rotate(-15 210 20)"/>
-            <ellipse cx="1560" cy="60" rx="160" ry="40" transform="rotate(-30 1560 60)"/>
-            <ellipse cx="1630" cy="250" rx="150" ry="36" transform="rotate(25 1630 250)"/>
-            <ellipse cx="1500" cy="420" rx="120" ry="30" transform="rotate(-50 1500 420)"/>
-            <ellipse cx="40" cy="560" rx="150" ry="38" transform="rotate(-35 40 560)"/>
-            <path d="M1180 -30 C1300 120 1460 220 1700 260" stroke="#000" stroke-width="16" fill="none"/>
-          </g>
-        </svg>
       </div>
     </div>
 
     <section id="how">
       <div class="wrap">
         <h2 class="section-title">How it works</h2>
-        <p class="section-sub">Three steps, no learning curve.</p>
+        <p class="section-sub">From camera roll to keepsake in three simple steps.</p>
         <ol class="steps">
           <li class="step"><h3>Add your photo</h3><p>Pick a photo from your phone or computer. JPG, PNG and WebP all work.</p></li>
           <li class="step"><h3>Pick your look</h3><p>Choose a film filter and paper, then write a caption in handwriting-style fonts.</p></li>
@@ -330,15 +267,15 @@
 
     <section id="features" class="features">
       <div class="wrap">
-        <h2 class="section-title">Everything for the perfect print</h2>
-        <p class="section-sub">The analog look without the film, the camera, or the waiting.</p>
+        <h2 class="section-title">A little analog magic</h2>
+        <p class="section-sub">Make it yours, from the first filter to the last scribble.</p>
         <div class="grid">
           <div class="card"><div class="icon" style="background:var(--yellow)">🎞️</div><h3>Vintage film filters</h3><p>Warm '70s tones, faded matte, black &amp; white film, light leaks, grain and vignette.</p></div>
           <div class="card"><div class="icon" style="background:var(--cyan)">✍️</div><h3>Handwritten captions</h3><p>7 handwriting fonts with ink color, size and slant, so it looks written by hand.</p></div>
-          <div class="card"><div class="icon" style="background:#fbcfe8">📜</div><h3>Paper frames</h3><p>Classic white, aged paper, cream, charcoal, kraft and pastel cards.</p></div>
-          <div class="card"><div class="icon" style="background:#bbf7d0">🖼️</div><h3>Collage boards</h3><p>Scatter several prints on a background for mood boards and memory walls.</p></div>
-          <div class="card"><div class="icon" style="background:#fed7aa">🌗</div><h3>Double exposure</h3><p>Blend two photos into one dreamy, film-style shot.</p></div>
-          <div class="card"><div class="icon" style="background:#ddd6fe">📅</div><h3>Retro date stamp</h3><p>Add a small date in the corner of the frame, like a print from an old photo album.</p></div>
+          <div class="card"><div class="icon" style="background:#e8c1a9">📜</div><h3>Paper frames</h3><p>Classic white, aged paper, cream, charcoal, kraft and pastel cards.</p></div>
+          <div class="card"><div class="icon" style="background:#b3c7bc">🖼️</div><h3>Collage boards</h3><p>Scatter several prints on a background for mood boards and memory walls.</p><a class="card-link" href="/editor/?mode=collage">Create a collage →</a></div>
+          <div class="card"><div class="icon" style="background:#e8bb65">🌗</div><h3>Double exposure</h3><p>Blend two photos into one dreamy, film-style shot.</p></div>
+          <div class="card"><div class="icon" style="background:#b7c2d2">📅</div><h3>Retro date stamp</h3><p>Add a small date in the corner of the frame, like a print from an old photo album.</p></div>
         </div>
         <div class="chips" aria-label="Filter looks">
           <span class="chip">INSTANT '70s</span><span class="chip">MATTE CREAM</span><span class="chip">RETRO FLASH</span>
@@ -350,7 +287,7 @@
     <section class="ideas">
       <div class="wrap">
         <h2 class="section-title">What will you make?</h2>
-        <p class="section-sub" style="color:#3f3f46">People use POLA Frame for:</p>
+        <p class="section-sub" style="color:#3f3f46">A little inspiration for your next print.</p>
         <ul>
           <li>Instagram &amp; Pinterest posts</li>
           <li>Scrapbook and journal pages</li>
@@ -366,9 +303,9 @@
       <div class="wrap">
         <h2 class="section-title">FAQ</h2>
         <p class="section-sub">Quick answers before you start.</p>
-        <details><summary>Is POLA Frame free?</summary><p>Yes. You can edit and download your prints for free, with no account.</p></details>
+        <details><summary>Is Stilltape free?</summary><p>Yes. You can edit and download your prints for free, with no account.</p></details>
         <details><summary>Are my photos uploaded to a server?</summary><p>No. Everything happens in your browser, so your photos stay on your device.</p></details>
-        <details><summary>Does it work on my phone?</summary><p>Yes. POLA Frame works in mobile browsers on iPhone and Android, with no app to install.</p></details>
+        <details><summary>Does it work on my phone?</summary><p>Yes. Stilltape works in mobile browsers on iPhone and Android, with no app to install.</p></details>
         <details><summary>What can I use the prints for?</summary><p>Instagram and Pinterest posts, scrapbooks, birthday and wedding cards, mood boards, or printing them at home.</p></details>
         <details><summary>Which photo formats can I use?</summary><p>JPG, PNG and WebP images. Downloads are high-resolution PNG files.</p></details>
       </div>
@@ -376,8 +313,8 @@
 
     <section class="final">
       <div class="wrap">
-        <h2 class="section-title">Ready for your first print?</h2>
-        <p>Pick a photo and see it turn retro in seconds.</p>
+        <h2 class="section-title">Your camera roll deserves a second life.</h2>
+        <p>Make a print worth keeping, sharing or sticking on the wall.</p>
         <a class="btn" href="/editor/">Open the editor →</a>
       </div>
     </section>
@@ -385,7 +322,7 @@
 
   <footer>
     <div class="wrap">
-      <span>© 2026 POLA Frame. Made for photo lovers.</span>
+      <span>© 2026 Stilltape.</span>
       <span><a href="/editor/">Editor</a></span>
     </div>
   </footer>
