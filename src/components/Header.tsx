@@ -12,7 +12,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ mode, setMode, onExport, isExporting, onReset, hasCards }) => (
   <header id="app-header" className="studio-header">
-    <a href="/" aria-label="Stilltape home" className="studio-brand"><i aria-hidden="true" />stilltape<span>.</span></a>
+    <a href="/" aria-label="Stilltape home" className="studio-brand"><b>still</b><span>tape</span></a>
     <div className="studio-modes" aria-label="Editing mode">
       <button type="button" aria-pressed={mode === 'single'} onClick={() => setMode('single')}><ImageIcon size={16} /> <span>Single photo</span></button>
       <button type="button" aria-pressed={mode === 'collage'} onClick={() => setMode('collage')}><Layers size={16} /> <span>Collage</span></button>

@@ -197,12 +197,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         onMouseLeave={handleEndDrag}
       >
         {/* Title bar - 90s system style */}
-        <div className="bg-[#2e382e] text-white px-2 py-1 flex items-center justify-between select-none">
+        <div className="bg-[#294d39] text-white px-2 py-1 flex items-center justify-between select-none">
           <div className="flex items-center font-retro text-[11px] tracking-wide font-extrabold uppercase">
             {onBackToMenu && (
               <button 
                 onClick={onBackToMenu}
-                className="bg-[#efede5] text-black border border-black hover:bg-[#e0d8b9] font-pixel text-[9px] px-1.5 py-0.5 cursor-pointer leading-none font-black mr-2 flex items-center gap-0.5"
+                className="bg-[#efede5] text-black border border-black hover:bg-[#ead3a0] font-pixel text-[9px] px-1.5 py-0.5 cursor-pointer leading-none font-black mr-2 flex items-center gap-0.5"
                 title="Back to Controls"
               >
                 ◀
@@ -222,7 +222,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Content body */}
-        <div className="p-2.5 max-h-[45dvh] overflow-y-auto bg-[#f5f2ea] border border-white/40 mt-1 space-y-4">
+        <div className="p-2.5 max-h-[45dvh] overflow-y-auto bg-[#f3ead9] border border-white/40 mt-1 space-y-4">
           {activeMobileSection === 'mockups' && mode === 'collage' && onLoadMockup && (
             <div className="p-1 space-y-3">
               <p className="text-[10px] font-mono text-black leading-relaxed">
@@ -309,7 +309,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             const input = document.getElementById('double-exposure-file-input-mobile');
                             if (input) input.click();
                           }}
-                          className="px-2 py-1 bg-[#e0d8b9] border-2 border-black text-[10px] font-bold cursor-pointer"
+                          className="px-2 py-1 bg-[#ead3a0] border-2 border-black text-[10px] font-bold cursor-pointer"
                         >
                           Replace
                         </button>
@@ -642,7 +642,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside 
       id="control-sidebar"
-      className="w-full lg:w-[380px] bg-[#f5f2ea] border-t-2 lg:border-t-0 lg:border-r-[3px] border-black flex flex-col h-full overflow-y-auto select-none"
+      className="w-full lg:w-[380px] bg-[#f3ead9] border-t-2 lg:border-t-0 lg:border-r-[3px] border-black flex flex-col h-full overflow-y-auto select-none"
     >
       <div className="p-4 border-b-2 border-black bg-[#efede5] shadow-sm flex flex-col gap-2">
         <h2 className="text-black font-retro text-[12px] tracking-wider flex items-center gap-2 uppercase">
@@ -655,7 +655,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               Editing Selected Card
             </div>
             {onReplaceCardImage && selectedCard && (
-              <label className="flex items-center justify-center gap-2 bg-[#e0d8b9] hover:bg-[#eae1c6] border-2 border-black px-3 py-1 text-[11px] text-black font-extrabold uppercase tracking-wider shadow-sm cursor-pointer transition-all">
+              <label className="flex items-center justify-center gap-2 bg-[#ead3a0] hover:bg-[#dfe6d5] border-2 border-black px-3 py-1 text-[11px] text-black font-extrabold uppercase tracking-wider shadow-sm cursor-pointer transition-all">
                 <ImageIcon className="w-3.5 h-3.5 text-black" />
                 <span>Replace Photo</span>
                 <input
@@ -683,7 +683,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
               onClick={() => toggleSection('mockups')}
-              className="w-full px-4 py-3 bg-[#e0d8b9] hover:bg-[#eae1c6] border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
+              className="w-full px-4 py-3 bg-[#ead3a0] hover:bg-[#dfe6d5] border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
               <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
                 <ImageIcon className="w-4 h-4 text-black" />

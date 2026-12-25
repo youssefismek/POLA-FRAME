@@ -429,7 +429,7 @@ export default function App() {
   };
 
   return (
-    <div id="app-root-container" className="flex flex-col h-dvh bg-[#e7e4db] retro-grid font-sans text-slate-900 overflow-hidden">
+    <div id="app-root-container" className="flex flex-col h-dvh bg-[#e0e5d9] retro-grid font-sans text-slate-900 overflow-hidden">
       
       {/* App Header */}
       <Header
@@ -474,7 +474,7 @@ export default function App() {
                     }
                     e.target.value = ""; // Reset after selection
                   }}
-                  className="bg-[#e0d8b9] hover:bg-[#eae1c6] text-[11px] font-black text-black px-3 py-1.5 border-2 border-black brutal-shadow cursor-pointer font-retro outline-none"
+                  className="bg-[#ead3a0] hover:bg-[#dfe6d5] text-[11px] font-black text-black px-3 py-1.5 border-2 border-black brutal-shadow cursor-pointer font-retro outline-none"
                   defaultValue=""
                 >
                   <option value="" disabled>Choose a sample</option>
@@ -508,7 +508,7 @@ export default function App() {
                       <button
                         key={idx}
                         onClick={() => handleLoadSample(idx)}
-                        className="px-4 py-1.5 bg-[#e0d8b9] hover:bg-[#eae1c6] text-xs font-black text-black transition-all cursor-pointer flex items-center gap-1.5 border-2 border-black brutal-shadow"
+                        className="px-4 py-1.5 bg-[#ead3a0] hover:bg-[#dfe6d5] text-xs font-black text-black transition-all cursor-pointer flex items-center gap-1.5 border-2 border-black brutal-shadow"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-black" />
                         {sample.name}
@@ -615,7 +615,7 @@ export default function App() {
               className="fixed bottom-6 left-1/2 -translate-x-1/2 w-14 h-14 bg-black border-3 border-white rounded-full flex items-center justify-center shadow-md active:scale-95 transition-all z-40 cursor-pointer "
               title="Edit Controls"
             >
-              <Sliders className="w-6 h-6 text-[#e0d8b9]" />
+              <Sliders className="w-6 h-6 text-[#ead3a0]" />
             </button>
           )}
 
@@ -650,7 +650,7 @@ export default function App() {
                   }}
                   className="flex items-center gap-3 active:scale-95 transition-transform cursor-pointer group"
                 >
-                  <span className="bg-[#e0d8b9] text-black border-2 border-black font-pixel text-[10px] font-extrabold px-2.5 py-1 uppercase tracking-wider shadow-sm">
+                  <span className="bg-[#ead3a0] text-black border-2 border-black font-pixel text-[10px] font-extrabold px-2.5 py-1 uppercase tracking-wider shadow-sm">
                     {cat.label}
                   </span>
                   <div className="w-12 h-12 bg-black border-2 border-white rounded-full flex items-center justify-center shadow-lg group-hover:bg-slate-900">

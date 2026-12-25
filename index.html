@@ -2,77 +2,329 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stilltape — Free Vintage Photo Editor & Instant Photo Frames</title>
-  <meta name="description" content="Turn your everyday pictures into timeless instant prints. Add vintage photo filters, paper frames, handwritten captions and collages. Edit free in your browser." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Stilltape – Free Retro Instant Photo Frame Maker Online</title>
+  <meta name="description" content="Turn any photo into a retro instant print. Vintage film filters, paper frames, handwritten captions and collage boards. Free, no sign-up, and your photos never leave your device." />
   <link rel="canonical" href="https://www.stilltape.com/" />
-  <meta name="theme-color" content="#f5f2ea" />
+  <meta name="theme-color" content="#f3ead9" />
+  <meta name="color-scheme" content="light" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <!-- Open Graph (Facebook, Pinterest, WhatsApp, iMessage) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Stilltape" />
-  <meta property="og:title" content="Stilltape — Make memories look like memories." />
-  <meta property="og:description" content="A free, film-inspired photo editor. Vintage filters, instant frames, captions and collages." />
+  <meta property="og:title" content="Stilltape – Turn Any Photo Into a Retro Instant Print" />
+  <meta property="og:description" content="Vintage film filters, paper frames and handwritten captions. Free, in your browser, no sign-up." />
   <meta property="og:url" content="https://www.stilltape.com/" />
   <meta property="og:image" content="https://www.stilltape.com/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Three vintage instant photos arranged on a green cutting mat" />
   <meta name="twitter:card" content="summary_large_image" />
+  <!-- Pinterest: after claiming your site, paste your verification tag here -->
+  <!-- <meta name="p:domain_verify" content="YOUR_CODE" /> -->
+
+  <link rel="preload" as="image" href="/hero/scrapbook-desk.webp" />
+  <link rel="preload" as="image" href="/hero/paper.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Rubik+Mono+One&family=Space+Grotesk:wght@400;500;700&family=VT323&display=swap" rel="stylesheet" />
+
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"Stilltape","url":"https://www.stilltape.com/","applicationCategory":"PhotographyApplication","operatingSystem":"Web browser","description":"Free browser-based photo editor with vintage filters, instant photo frames, captions and collages.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Stilltape",
+        "url": "https://www.stilltape.com/",
+        "applicationCategory": "PhotographyApplication",
+        "operatingSystem": "Any (web browser)",
+        "description": "Free online tool that turns photos into retro instant prints with vintage filters, paper frames and handwritten captions.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "Is Stilltape free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. You can edit and download your prints for free, with no account." } },
+          { "@type": "Question", "name": "Are my photos uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. Everything happens in your browser, so your photos stay on your device." } },
+          { "@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Stilltape works in mobile browsers on iPhone and Android, with no app to install." } },
+          { "@type": "Question", "name": "What can I use the prints for?", "acceptedAnswer": { "@type": "Answer", "text": "Instagram and Pinterest posts, scrapbooks, birthday and wedding cards, mood boards, or printing them at home." } },
+          { "@type": "Question", "name": "Which photo formats can I use?", "acceptedAnswer": { "@type": "Answer", "text": "JPG, PNG and WebP images. Downloads are high-resolution PNG files." } }
+        ]
+      }
+    ]
+  }
   </script>
+
   <style>
-    :root{--paper:#f5f2ea;--ink:#242923;--muted:#666a5e;--line:#d9d5ca;--accent:#a34830;--dark:#2e382e;--serif:Georgia,"Times New Roman",serif;--sans:Arial,Helvetica,sans-serif}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button,a,summary{-webkit-tap-highlight-color:transparent}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
-    .container{width:min(1240px,100% - 80px);margin-inline:auto}.site-header{border-bottom:1px solid var(--line)}.nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:28px}.wordmark{font-size:28px;font-weight:800;letter-spacing:-2px;line-height:1;display:inline-flex;align-items:center;gap:10px}.wordmark span:last-child:not(.brand-icon){margin-left:-9px}.brand-icon{width:28px;height:31px;position:relative;display:inline-block;border:2px solid currentColor;border-radius:3px;transform:rotate(-7deg)}.brand-icon:before{content:"";position:absolute;inset:4px 4px 9px;background:var(--accent);border-radius:1px}.brand-icon:after{content:"";position:absolute;bottom:4px;left:5px;width:11px;height:2px;background:currentColor}.nav-links{display:flex;gap:32px;font-size:14px;color:var(--muted);align-items:center}.nav-links a:hover{color:var(--accent)}.button{display:inline-flex;align-items:center;justify-content:center;gap:22px;background:var(--dark);color:white;padding:15px 23px;min-height:52px;border:1px solid var(--dark);border-radius:5px;font-size:15px;font-weight:600;transition:background .18s,transform .18s}.button:hover{background:#3f4d3d;transform:translateY(-2px)}.button.small{min-height:42px;padding:10px 17px;font-size:13px}.arrow{font-size:21px;line-height:1}
-    .hero{display:grid;grid-template-columns: .9fr 1.1fr;gap:55px;align-items:center;padding:78px 0 80px}.hero-copy{max-width:570px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.17em;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:9px;margin:0 0 24px}.eyebrow:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent)}h1,h2,h3,p{margin-top:0}h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.055em;line-height:1.03}h1{font-size:clamp(52px,5.7vw,89px);margin-bottom:25px}h1 em{color:var(--accent);font-weight:400}.lead{max-width:430px;color:var(--muted);font-size:18px;line-height:1.6;margin-bottom:30px}.hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.fine-print{font-size:12px;color:var(--muted);margin:19px 0 0}.artwork{position:relative;min-width:0}.hero-image{width:100%;height:auto;aspect-ratio:1.25;object-fit:cover;border-radius:4px;background:#dfd7c5}.hero-fallback{display:none}.photo-caption{font-size:11px;color:var(--muted);margin-top:12px;display:flex;justify-content:space-between;gap:12px;letter-spacing:.04em}.photo-caption span:first-child{font-weight:600}.feature-strip{border-block:1px solid var(--line);padding:20px 0}.feature-strip .container{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center;font-size:13px;font-weight:600}.feature-strip span+span{border-left:1px solid var(--line)}.check{color:var(--accent);margin-right:8px}
-    .section{padding:88px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:32px;margin-bottom:36px}.section-head h2{font-size:clamp(40px,4.4vw,59px);margin:0}.section-head p{max-width:330px;margin:0;color:var(--muted)}.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.tool{background:#fbf9f3;border:1px solid var(--line);border-radius:5px;overflow:hidden;display:flex;flex-direction:column}.example{aspect-ratio:1.43;position:relative;overflow:hidden;display:grid;place-items:center;background:#e5dccb}.example>img{position:absolute;height:86%;max-height:86%;width:auto;object-fit:contain;filter:drop-shadow(0 7px 8px #33281c30);transition:transform .3s}.tool:hover .example img{transform:rotate(1deg) scale(1.04)}.example.green{background:#d8dfd1}.example.clay{background:#e0cabe}.example.stack img{position:absolute;height:77%;max-height:77%;width:auto}.example.stack img:first-child{left:18%;transform:rotate(-11deg)}.example.stack img:last-child{right:17%;transform:rotate(11deg)}.tool-body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}.tool-body h3{font:400 27px/1.1 var(--serif);letter-spacing:-.03em;margin-bottom:8px}.tool-body p{font-size:14px;color:var(--muted);margin:0 0 19px}.tool-body a{color:var(--accent);font-size:13px;font-weight:700;margin-top:auto}.tool-body a:hover{text-decoration:underline}
-    .process{background:var(--dark);color:#f7f3e8;padding:72px 0}.process-inner{display:grid;grid-template-columns:1fr 1.3fr;gap:78px;align-items:center}.process h2{font-size:clamp(42px,4.8vw,64px);margin-bottom:15px}.process .intro{color:#c9d0c1;max-width:360px}.process a{color:#f7f3e8;text-decoration:underline;text-underline-offset:4px;font-size:14px}.steps{display:grid;gap:18px;margin:0;padding:0;list-style:none}.steps li{display:grid;grid-template-columns:42px 1fr;gap:19px;align-items:start;padding-bottom:18px;border-bottom:1px solid #ffffff27}.steps li:last-child{border:0;padding-bottom:0}.step-no{font:italic 28px/1.1 var(--serif);color:#d2ad8d}.steps h3{font-size:16px;margin:0 0 4px}.steps p{font-size:14px;color:#c9d0c1;margin:0}.faq{display:grid;grid-template-columns: .75fr 1.25fr;gap:70px}.faq h2{font-size:48px;margin-bottom:15px}.faq p{color:var(--muted)}details{border-bottom:1px solid var(--line);padding:18px 0}details:first-child{border-top:1px solid var(--line)}summary{cursor:pointer;font-size:16px;font-weight:600;display:flex;justify-content:space-between;gap:20px;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--accent);font-size:22px;line-height:1}details[open] summary::after{content:"−"}details p{margin:11px 0 0;font-size:14px}
-    .final{background:#eae4d6;padding:70px 24px;text-align:center;border-block:1px solid var(--line)}.final h2{font-size:clamp(40px,5vw,64px);margin-bottom:17px}.final p{color:var(--muted);margin-bottom:24px}footer{padding:36px 0}footer .container{display:flex;justify-content:space-between;align-items:center;gap:24px}footer small{color:var(--muted);font-size:12px}footer .wordmark{font-size:24px}
-    @media(max-width:900px){.container{width:calc(100% - 48px)}.hero{gap:28px;padding:58px 0}.nav-links{gap:18px}.tool-grid{gap:14px}.tool-body{padding:20px}.process-inner,.faq{gap:30px}.hero h1{font-size:clamp(48px,7vw,72px)}}
-    @media(max-width:650px){.container{width:calc(100% - 36px)}.nav{height:66px;gap:14px}.nav-links{display:none}.wordmark{font-size:25px}.wordmark span:last-child:not(.brand-icon){margin-left:-9px}.brand-icon{width:25px;height:28px}.button.small{font-size:12px;padding:9px 13px;gap:10px}.hero{grid-template-columns:1fr;padding:43px 0 36px;gap:34px}.hero h1{font-size:clamp(51px,12vw,69px);margin-bottom:18px}.eyebrow{margin-bottom:17px}.lead{font-size:16px;margin-bottom:24px}.hero-image{aspect-ratio:1.3}.feature-strip{padding:17px 0}.feature-strip .container{gap:10px;font-size:11px;line-height:1.35}.check{display:block;margin:0 0 4px}.section{padding:55px 0}.section-head{display:block;margin-bottom:25px}.section-head h2{margin-bottom:12px}.tool-grid{grid-template-columns:1fr;gap:18px}.tool-body{padding:22px}.process{padding:53px 0}.process-inner,.faq{grid-template-columns:1fr;gap:26px}.faq h2{font-size:42px}.final{padding:50px 18px}footer .container{align-items:flex-start;flex-direction:column;gap:12px}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+    :root {
+      --teal: #294d39;
+      --teal-dark: #213b2e;
+      --yellow: #e8bb65;
+      --pink: #a93b26;
+      --cyan: #b4c9a6;
+      --paper: #faf5e9;
+      --cream: #eaddc6;
+      --ink: #242322;
+      --grey: #f3ead9;
+      --muted: #55514a;
+      --shadow: 4px 4px 0 var(--ink);
+      --shadow-lg: 7px 7px 0 var(--ink);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--grey);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; }
+    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 52px; padding: 14px 26px;
+      font: 700 15px/1 "Space Grotesk", sans-serif; letter-spacing: .06em; text-transform: uppercase;
+      text-decoration: none; color: var(--ink); background: var(--yellow);
+      border: 3px solid var(--ink); box-shadow: var(--shadow);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+    .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+    .btn--pink { background: var(--pink); color: #fff; }
+    .btn--small { min-height: 42px; padding: 10px 16px; font-size: 13px; }
+
+    /* Header */
+    .site-header { background: var(--grey); border-bottom: 3px solid var(--ink); position: sticky; top: 0; z-index: 10; }
+    .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; }
+    .logo { display: flex; align-items: center; gap: 6px; text-decoration: none; }
+    .logo span {
+      font-family: "Rubik Mono One", "Arial Black", sans-serif; font-size: 17px; letter-spacing: -.04em; font-weight:900;
+      padding: 4px 12px; border: 2px solid var(--ink);
+    }
+    .logo span:first-child { background: var(--yellow); transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--pink); }
+    .logo span:last-child { background: var(--cyan); transform: rotate(3deg); box-shadow: 3px 3px 0 var(--ink); }
+    .nav { display: flex; align-items: center; gap: 22px; }
+    .nav a.link { font-weight: 500; font-size: 15px; text-decoration: none; }
+    .nav a.link:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+    @media (max-width: 720px) { .nav a.link { display: none; } }
+
+    /* The original scrapbook scene: a real desk photograph and a separate, editable paper note. */
+    .hero { background:#294d39; position:relative; overflow:hidden; border-bottom:3px solid var(--ink); }
+    .scene { position:relative; aspect-ratio: 1.78; max-width:1920px; margin:auto; container-type:inline-size; }
+    .desk { position:absolute; inset:0; }
+    .desk img { width:100%; height:100%; object-fit:cover; object-position:center; }
+    .paper { position:absolute; left:5.5%; top:7%; width:46%; height:86%; z-index:2;
+      border-style:solid; border-color:transparent; border-width:6.25cqw 7.6cqw 3.6cqw;
+      border-image:url("/hero/paper.webp") 14% 22% 8% fill / 6.25cqw 7.6cqw 3.6cqw stretch;
+      filter:drop-shadow(2px 4px 2px #0005) drop-shadow(8px 16px 14px #0004); }
+    .paper-lines { position:absolute; left:-4.4cqw; right:-5.6cqw; top:-1.2cqw; bottom:-1cqw; pointer-events:none; background:
+      linear-gradient(90deg,transparent 2.6cqw,#a93b2638 2.6cqw,#a93b2638 calc(2.6cqw + 1px),transparent calc(2.6cqw + 1px)),
+      repeating-linear-gradient(transparent 0 2.05cqw,#294d3910 2.05cqw calc(2.05cqw + 1px)); mix-blend-mode:multiply; }
+    .paper-text { position:absolute; left:-1.2cqw; right:-2.6cqw; top:50%; transform:translateY(-50%); }
+    .hero h1 { font-family:"Rubik Mono One","Arial Black",sans-serif; font-weight:900; text-transform:uppercase;
+      font-size:3.3cqw; line-height:1.12; letter-spacing:-.045em; margin:0 0 1.7cqw; color:var(--ink); }
+    .hero h1 em { font-style:normal; background:linear-gradient(transparent 55%,var(--yellow) 55%,var(--yellow) 94%,transparent 94%);
+      -webkit-box-decoration-break:clone; box-decoration-break:clone; padding:0 .04em; }
+    .hero p.lead { color:#332f2b; font-size:1.4cqw; line-height:1.5; margin:0 0 2cqw; max-width:31cqw; }
+    .hero .btn { font-size:1.15cqw; min-height:0; padding:1.25cqw 1.8cqw; border-width:2px; box-shadow:4px 4px 0 var(--ink); }
+    .hero-note { margin:1.2cqw 0 0; font-size:1cqw; font-weight:600; color:#5d4b3b; }
+    @media(max-width:1000px) {
+      .scene { aspect-ratio:auto; padding:24px 16px 0; container-type:normal;
+        background:repeating-linear-gradient(0deg,transparent 0 39px,#d4e1e016 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#d4e1e016 39px 40px),#294d39; }
+      .paper { position:relative; left:auto; top:auto; width:100%; max-width:580px; height:auto; margin:0 auto;
+        border-width:54px 40px 34px; border-image-width:54px 40px 34px; }
+      .paper-lines { display:none; }
+      .paper-text { position:static; transform:none; padding:6px 0 5px; }
+      .hero h1 { font-size:clamp(28px,7.2vw,43px); margin-bottom:14px; }
+      .hero p.lead { font-size:16px; max-width:none; margin-bottom:20px; }
+      .hero .btn { font-size:13px; padding:14px 12px; width:100%; }
+      .hero-note { font-size:11px; margin-top:14px; text-align:center; }
+      .desk { position:relative; inset:auto; margin:8px auto 0; width:100%; max-width:550px; aspect-ratio:1.05; overflow:hidden; }
+      .desk img { width:100%; height:100%; object-fit:cover; object-position:right center; }
+    }
+    /* Sections */
+    section { padding: 72px 0; border-bottom: 3px solid var(--ink); }
+    .section-title {
+      font-family: "Rubik Mono One", "Arial Black", sans-serif; font-weight: 800;
+      font-size: clamp(22px, 3.4vw, 34px); line-height: 1.15; margin: 0 0 12px;
+    }
+    .section-sub { color: var(--muted); font-size: 18px; max-width: 40em; margin: 0 0 40px; }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; list-style: none; margin: 0; padding: 0; counter-reset: step; }
+    .step { background: #fff; border: 3px solid var(--ink); box-shadow: var(--shadow); padding: 26px 22px; position: relative; }
+    .step::before {
+      counter-increment: step; content: counter(step);
+      display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px;
+      font-family: "Rubik Mono One", "Arial Black", sans-serif; font-size: 18px; background: var(--yellow); border: 3px solid var(--ink);
+    }
+    .step:nth-child(2)::before { background: var(--cyan); }
+    .step:nth-child(3)::before { background: var(--pink); color: #fff; }
+    .step h3 { margin: 0 0 6px; font-size: 20px; }
+    .step p { margin: 0; color: var(--muted); }
+
+    /* Features */
+    .features { background: var(--paper); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .card { background: #fff; border: 3px solid var(--ink); padding: 22px; box-shadow: var(--shadow); }
+    .card .icon { width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--ink); margin-bottom: 14px; font-size: 22px; }
+    .card h3 { margin: 0 0 6px; font-size: 19px; }
+    .card p { margin: 0; color: var(--muted); }
+    .card-link { display:inline-block; margin-top:12px; font-weight:700; color:#a93b26; }
+
+    /* Swatches */
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+    .chip { font-family: "VT323", monospace; font-size: 20px; padding: 4px 12px; border: 2px solid var(--ink); background: #fff; }
+
+    /* Ideas */
+    .ideas { background: var(--yellow); }
+    .ideas ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 32px; list-style: none; margin: 0; padding: 0; }
+    .ideas li { font-size: 18px; font-weight: 500; padding-left: 34px; position: relative; }
+    .ideas li::before { content: "★"; position: absolute; left: 0; top: -1px; font-size: 22px; color: var(--pink); -webkit-text-stroke: 1px var(--ink); }
+
+    /* FAQ */
+    .faq details { background: #fff; border: 3px solid var(--ink); box-shadow: var(--shadow); margin-bottom: 14px; }
+    .faq summary { cursor: pointer; list-style: none; padding: 18px 52px 18px 20px; font-weight: 700; font-size: 18px; position: relative; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-family: "Rubik Mono One", "Arial Black", sans-serif; font-size: 20px; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq summary:focus-visible { outline: 3px solid var(--pink); outline-offset: -3px; }
+    .faq details p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
+
+    /* Final CTA */
+    .final { background: var(--pink); text-align: center; color: #fff; }
+    .final .section-title { color: #fff; text-shadow: 3px 3px 0 var(--ink); }
+    .final p { font-size: 18px; margin: 0 auto 28px; max-width: 32em; }
+    .final .btn { background: var(--yellow); color: var(--ink); }
+
+    footer { background: var(--ink); color: #d1d5db; padding: 32px 0; font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    footer a { color: #fff; }
+
+    @media (max-width: 880px) {
+      section { padding: 52px 0; }
+      .steps, .grid { grid-template-columns: 1fr; }
+      .ideas ul { grid-template-columns: 1fr; }
+      .hero-cta .btn { width: 100%; }
+    }
+    @media (min-width: 560px) and (max-width: 880px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
   </style>
 </head>
 <body>
   <header class="site-header">
-    <nav class="container nav" aria-label="Main navigation">
-      <a class="wordmark" href="/" aria-label="Stilltape home"><span class="brand-icon" aria-hidden="true"></span>stilltape<span style="color:var(--accent)">.</span></a>
-      <div class="nav-links"><a href="#tools">Tools</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
-      <a class="button small" href="/editor/">Open editor <span class="arrow" aria-hidden="true">→</span></a>
-    </nav>
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="Stilltape home"><span>still</span><span>tape</span></a>
+      <nav class="nav" aria-label="Main">
+        <a class="link" href="#how">How it works</a>
+        <a class="link" href="#features">Features</a>
+        <a class="link" href="#faq">FAQ</a>
+        <a class="btn btn--small" href="/editor/">Open editor</a>
+      </nav>
+    </div>
   </header>
+
   <main>
-    <section class="container hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Free online photo editor</p>
-        <h1>Make memories<br>look like <em>memories.</em></h1>
-        <p class="lead">Give your photos the warmth of film. Add vintage filters, instant paper frames and handwritten notes, then save your own little piece of time.</p>
-        <div class="hero-actions"><a class="button" href="/editor/">Start editing <span class="arrow" aria-hidden="true">→</span></a></div>
-        <p class="fine-print">No sign-up. No watermark. Your photos stay on your device.</p>
+    <div class="hero">
+      <div class="scene">
+        <div class="paper">
+          <div class="paper-lines" aria-hidden="true"></div>
+          <div class="paper-text">
+            <h1>Make every photo <em>feel like film.</em></h1>
+            <p class="lead">Turn everyday photos into vintage instant prints. Add film filters, paper frames and handwritten captions — all from your browser.</p>
+            <a class="btn btn--pink" href="/editor/">Make your first print →</a>
+            <p class="hero-note">Free · No sign-up · Photos stay yours</p>
+          </div>
+        </div>
+
+        <div class="desk">
+          <img class="hero-image" src="/hero/scrapbook-desk.webp" alt="Three vintage instant photos on a green cutting mat, with masking tape, film and stationery" fetchpriority="high" width="1536" height="1024">
+        </div>
       </div>
-      <div class="artwork">
-        <img class="hero-image" src="/hero/stilltape-film.webp" alt="A collection of nostalgic instant film prints on a warm paper surface" width="1440" height="960" fetchpriority="high" />
-        <div class="photo-caption"><span>Inspired by the feeling of film.</span><span>Made by you.</span></div>
+    </div>
+
+    <section id="how">
+      <div class="wrap">
+        <h2 class="section-title">How it works</h2>
+        <p class="section-sub">From camera roll to keepsake in three simple steps.</p>
+        <ol class="steps">
+          <li class="step"><h3>Add your photo</h3><p>Pick a photo from your phone or computer. JPG, PNG and WebP all work.</p></li>
+          <li class="step"><h3>Pick your look</h3><p>Choose a film filter and paper, then write a caption in handwriting-style fonts.</p></li>
+          <li class="step"><h3>Download in HD</h3><p>Save a high-resolution PNG, ready to post, share or print.</p></li>
+        </ol>
       </div>
     </section>
-    <div class="feature-strip"><div class="container"><span><span class="check">✓</span>Free to use</span><span><span class="check">✓</span>High-resolution downloads</span><span><span class="check">✓</span>Private, browser-based editing</span></div></div>
-    <section class="container section" id="tools">
-      <div class="section-head"><h2>A little more character.</h2><p>Simple tools for making photographs feel personal, without complicated software.</p></div>
-      <div class="tool-grid">
-        <article class="tool"><div class="example"><img src="/hero/coffee.webp" alt="Warm-toned instant photo with cream paper and a handwritten caption" loading="lazy" /></div><div class="tool-body"><h3>Instant photo frames</h3><p>Choose a paper style, change the frame proportions and add your own note.</p><a href="/editor/?mode=single">Make a photo print →</a></div></article>
-        <article class="tool"><div class="example green"><img src="/hero/sunsets.webp" alt="Vibrant sunset illustration in an instant print frame" loading="lazy" /></div><div class="tool-body"><h3>Vintage film looks</h3><p>Explore film-inspired filters, grain, light leaks and fine color adjustments.</p><a href="/editor/?mode=single">Explore filters →</a></div></article>
-        <article class="tool"><div class="example clay stack"><img src="/hero/friends.webp" alt="Monochrome framed print" loading="lazy" /><img src="/hero/coffee.webp" alt="Warm framed print arranged beside it" loading="lazy" /></div><div class="tool-body"><h3>Photo collages</h3><p>Arrange your favorite pictures on one board and turn them into a story.</p><a href="/editor/?mode=collage">Create a collage →</a></div></article>
+
+    <section id="features" class="features">
+      <div class="wrap">
+        <h2 class="section-title">A little analog magic</h2>
+        <p class="section-sub">Make it yours, from the first filter to the last scribble.</p>
+        <div class="grid">
+          <div class="card"><div class="icon" style="background:var(--yellow)">🎞️</div><h3>Vintage film filters</h3><p>Warm '70s tones, faded matte, black &amp; white film, light leaks, grain and vignette.</p></div>
+          <div class="card"><div class="icon" style="background:var(--cyan)">✍️</div><h3>Handwritten captions</h3><p>7 handwriting fonts with ink color, size and slant, so it looks written by hand.</p></div>
+          <div class="card"><div class="icon" style="background:#e8c1a9">📜</div><h3>Paper frames</h3><p>Classic white, aged paper, cream, charcoal, kraft and pastel cards.</p></div>
+          <div class="card"><div class="icon" style="background:#b3c7bc">🖼️</div><h3>Collage boards</h3><p>Scatter several prints on a background for mood boards and memory walls.</p><a class="card-link" href="/editor/?mode=collage">Create a collage →</a></div>
+          <div class="card"><div class="icon" style="background:#e8bb65">🌗</div><h3>Double exposure</h3><p>Blend two photos into one dreamy, film-style shot.</p></div>
+          <div class="card"><div class="icon" style="background:#b7c2d2">📅</div><h3>Retro date stamp</h3><p>Add a small date in the corner of the frame, like a print from an old photo album.</p></div>
+        </div>
+        <div class="chips" aria-label="Filter looks">
+          <span class="chip">INSTANT '70s</span><span class="chip">MATTE CREAM</span><span class="chip">RETRO FLASH</span>
+          <span class="chip">GOLDEN HOUR</span><span class="chip">B&amp;W FILM</span><span class="chip">COLD INDIGO</span><span class="chip">SPECTRUM</span>
+        </div>
       </div>
     </section>
-    <section class="process" id="how"><div class="container process-inner"><div><h2>From camera roll<br>to keepsake.</h2><p class="intro">Three simple steps to a photo worth saving.</p><a href="/editor/">Try the free editor →</a></div><ol class="steps"><li><span class="step-no">01</span><div><h3>Choose a photo</h3><p>Import a JPG, PNG or WebP from your device, or try a sample.</p></div></li><li><span class="step-no">02</span><div><h3>Make it yours</h3><p>Pick a film look, frame and caption. Adjust the details until it feels right.</p></div></li><li><span class="step-no">03</span><div><h3>Save the moment</h3><p>Download a high-resolution PNG to share, print or keep.</p></div></li></ol></div></section>
-    <section class="container section faq" id="faq"><div><h2>Good to know.</h2><p>Everything you need before your first edit.</p></div><div>
-      <details><summary>Is Stilltape free?</summary><p>Yes. You can edit and download your photos for free, without an account or watermark.</p></details>
-      <details><summary>Are my photos uploaded to a server?</summary><p>Your chosen photo files are processed in your browser and aren't uploaded to Stilltape's servers.</p></details>
-      <details><summary>Can I edit photos on my phone?</summary><p>Yes, you can use Stilltape in a mobile browser without installing an app. Very large images may need more memory.</p></details>
-      <details><summary>Which image formats are supported?</summary><p>JPG, PNG and WebP are supported. The editor exports PNG files.</p></details>
-      <details><summary>Can I create a collage?</summary><p>Yes. Switch to Collage mode to arrange multiple photos, choose a background and export the board.</p></details>
-    </div></section>
-    <section class="final"><h2>Keep the little things.</h2><p>One photo is all you need.</p><a class="button" href="/editor/">Start editing <span class="arrow" aria-hidden="true">→</span></a></section>
+
+    <section class="ideas">
+      <div class="wrap">
+        <h2 class="section-title">What will you make?</h2>
+        <p class="section-sub" style="color:#3f3f46">A little inspiration for your next print.</p>
+        <ul>
+          <li>Instagram &amp; Pinterest posts</li>
+          <li>Scrapbook and journal pages</li>
+          <li>Birthday and anniversary cards</li>
+          <li>Wedding and party photo walls</li>
+          <li>Aesthetic mood boards</li>
+          <li>Prints for your room or fridge</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq" class="faq">
+      <div class="wrap">
+        <h2 class="section-title">FAQ</h2>
+        <p class="section-sub">Quick answers before you start.</p>
+        <details><summary>Is Stilltape free?</summary><p>Yes. You can edit and download your prints for free, with no account.</p></details>
+        <details><summary>Are my photos uploaded to a server?</summary><p>No. Everything happens in your browser, so your photos stay on your device.</p></details>
+        <details><summary>Does it work on my phone?</summary><p>Yes. Stilltape works in mobile browsers on iPhone and Android, with no app to install.</p></details>
+        <details><summary>What can I use the prints for?</summary><p>Instagram and Pinterest posts, scrapbooks, birthday and wedding cards, mood boards, or printing them at home.</p></details>
+        <details><summary>Which photo formats can I use?</summary><p>JPG, PNG and WebP images. Downloads are high-resolution PNG files.</p></details>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="wrap">
+        <h2 class="section-title">Your camera roll deserves a second life.</h2>
+        <p>Make a print worth keeping, sharing or sticking on the wall.</p>
+        <a class="btn" href="/editor/">Open the editor →</a>
+      </div>
+    </section>
   </main>
-  <footer><div class="container"><a class="wordmark" href="/">stilltape<span style="color:var(--accent)">.</span></a><small>© 2026 Stilltape</small><a href="/editor/" style="font-size:13px">Photo editor →</a></div></footer>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Stilltape.</span>
+      <span><a href="/editor/">Editor</a></span>
+    </div>
+  </footer>
 </body>
 </html>
