@@ -1,5 +1,6 @@
 import { loadImage, renderPolaroidToCanvas } from './canvasRenderer';
 import type { PolaroidCard } from '../types';
+import { renderBirthdayBackground, type BirthdayScene, type BirthdaySettings } from './birthdayRenderer';
 
 export type Point = readonly [number, number];
 export type Quad = readonly [Point, Point, Point, Point];
@@ -8,6 +9,8 @@ export interface MockupSlot {
   corners: Quad;
   label?: string;
   photoRatio?: number;
+  // A fully visible image window can accept the whole photograph without chroma-keying.
+  opaqueAperture?: boolean;
   occluders?: readonly (readonly Point[])[];
   // Visible part of the image window (e.g. clipped by a pocket or another print).
   visible?: readonly Point[];
@@ -17,7 +20,8 @@ export interface MockupSlot {
 }
 export interface PhotoMockup {
   id: string;
-  group: 'Tabletop' | 'Cameras' | 'In Hand';
+  group: 'Tabletop' | 'Cameras' | 'In Hand' | 'Birthday & Celebrations';
+  birthday?: BirthdayScene;
   preview: string;
   name: string;
   image: string;
@@ -57,7 +61,7 @@ export function pointInPolygon(x:number,y:number,polygon:readonly Point[]) {
   return inside;
 }
 
-function project(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, quad: Quad, visible: readonly Point[], background: ImageData, ink=false, occluders:readonly (readonly Point[])[] = []) {
+function project(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, quad: Quad, visible: readonly Point[], background: ImageData, ink=false, occluders:readonly (readonly Point[])[] = [], opaqueAperture=false) {
   const h=inverseHomography(quad);
   const minX=Math.max(0, Math.floor(Math.min(...quad.map(p=>p[0]))));
   const minY=Math.max(0, Math.floor(Math.min(...quad.map(p=>p[1]))));
@@ -86,9 +90,9 @@ function project(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, quad:
     const key=Math.min(r,b)-g;
     // The backdrop itself contains the occlusion and contact shadows.
     // Only the magenta photo area is replaced; the physical paper and denim are untouched.
-    if(ink ? occluders.some(p=>pointInPolygon(dx,dy,p)) : (key<24 || r<b*0.78)) continue;
-    const coverage=ink?1:Math.min(1,Math.max(0,(key-24)/45));
-    const shade=ink?1:Math.min(1,r/253);
+    if(ink ? occluders.some(p=>pointInPolygon(dx,dy,p)) : (!opaqueAperture && (key<24 || r<b*0.78))) continue;
+    const coverage=ink||opaqueAperture?1:Math.min(1,Math.max(0,(key-24)/45));
+    const shade=ink||opaqueAperture?1:Math.min(1,r/253);
 
     for(let c=0;c<4;c++) {
       data.data[i+c]=(src[(y0*sw+x0)*4+c]*(1-tx)+src[(y0*sw+x1)*4+c]*tx)*(1-ty)
@@ -149,13 +153,14 @@ async function captionLayer(card:PolaroidCard){
 }
 const cache=new WeakMap<PolaroidCard,Map<number,Promise<HTMLCanvasElement>>>();
 
-export async function renderPhotoMockup(template: PhotoMockup, cards: readonly PolaroidCard[], width=template.width) {
+export async function renderPhotoMockup(template: PhotoMockup, cards: readonly PolaroidCard[], width=template.width, birthdaySettings?:BirthdaySettings) {
   if(cards.length!==template.slots.length) throw new Error('Each mockup slot needs a photo');
   const background=await loadImage(template.image);
   const canvas=document.createElement('canvas');
   canvas.width=width; canvas.height=Math.round(width*template.height/template.width);
   const ctx=canvas.getContext('2d')!;
-  ctx.drawImage(background,0,0,canvas.width,canvas.height);
+  if(template.birthday) await renderBirthdayBackground(ctx,template.birthday,background,birthdaySettings);
+  else ctx.drawImage(background,0,0,canvas.width,canvas.height);
   const original=ctx.getImageData(0,0,canvas.width,canvas.height);
   const scale=width/template.width;
   const scaled=(p:Point):Point=>[p[0]*scale,p[1]*scale];
@@ -179,7 +184,7 @@ export async function renderPhotoMockup(template: PhotoMockup, cards: readonly P
       return crop;
     })().catch(error=>{crops.delete(ratio);throw error}));
     const source=await crops.get(ratio)!;
-    project(ctx,source,quad,(slot.visible??slot.corners).map(scaled),original);
+    project(ctx,source,quad,(slot.visible??slot.corners).map(scaled),original,false,[],slot.opaqueAperture);
     if(slot.caption && (card.frame.caption.trim() || (card.frame.showDate && card.frame.dateText.trim()))){
       const caption=slot.caption.map(scaled) as unknown as Quad;
       project(ctx,await captionLayer(card),caption,caption,original,true,occluders);

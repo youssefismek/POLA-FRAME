@@ -3,11 +3,12 @@ import { Upload, ImagePlus, Pencil, LayoutGrid, X } from 'lucide-react';
 import { MOCKUP_GROUPS } from '../data/photoMockups';
 import type { PolaroidCard } from '../types';
 import { pointInPolygon, type PhotoMockup } from '../utils/mockupRenderer';
+import { BIRTHDAY_MIN_AGE, BIRTHDAY_MAX_AGE, type BirthdaySettings, type BalloonColor } from '../utils/birthdayRenderer';
 
 
 export type EditedPhoto = { card: PolaroidCard; label: string };
 
-export function MockupWorkspace({template,templates,onSelectTemplate,slots,editedPhotos,canvas,busy,error,onUpload,onChoose,onImport,onRetry,selectedSlot,onSelectSlot,editor}:{template:PhotoMockup,templates:readonly PhotoMockup[],onSelectTemplate:(template:PhotoMockup)=>void,slots:PolaroidCard[],editedPhotos:EditedPhoto[],canvas:HTMLCanvasElement|null,busy:boolean,error:string,onUpload:(index:number,file:File)=>void,onChoose:(index:number,card:PolaroidCard)=>void,onImport:()=>void,onRetry:()=>void,selectedSlot:number,onSelectSlot:(index:number)=>void,editor:ReactNode}) {
+export function MockupWorkspace({template,templates,onSelectTemplate,birthdaySettings,onBirthdaySettings,slots,editedPhotos,canvas,busy,error,onUpload,onChoose,onImport,onRetry,selectedSlot,onSelectSlot,editor}:{template:PhotoMockup,templates:readonly PhotoMockup[],onSelectTemplate:(template:PhotoMockup)=>void,birthdaySettings?:BirthdaySettings,onBirthdaySettings:(settings:BirthdaySettings)=>void,slots:PolaroidCard[],editedPhotos:EditedPhoto[],canvas:HTMLCanvasElement|null,busy:boolean,error:string,onUpload:(index:number,file:File)=>void,onChoose:(index:number,card:PolaroidCard)=>void,onImport:()=>void,onRetry:()=>void,selectedSlot:number,onSelectSlot:(index:number)=>void,editor:ReactNode}) {
   const [galleryOpen,setGalleryOpen]=useState(false);
   const NAMES=template.slots.map((slot,i)=>slot.label??'Photo '+(i+1));
   useEffect(()=>{
@@ -20,7 +21,7 @@ export function MockupWorkspace({template,templates,onSelectTemplate,slots,edite
     <h3>{group}</h3>
     <div className="mockup-collection-items">{templates.filter(scene=>scene.group===group).map(scene=><button key={scene.id} className="mockup-template" aria-pressed={template.id===scene.id} onClick={()=>{setGalleryOpen(false);onSelectTemplate(scene)}}>
       <img src={scene.preview} alt="" loading="lazy"/>
-      <div><strong>{scene.name}</strong><small>{scene.slots.length} {scene.slots.length===1?'photo':'photos'}</small></div>
+      <div><strong>{scene.name}</strong><small>{scene.birthday?'Customizable age':scene.slots.length+' '+(scene.slots.length===1?'photo':'photos')}</small></div>
     </button>)}</div>
   </section>)}</div>;
   const canvasRef=useRef<HTMLCanvasElement>(null);
@@ -35,8 +36,16 @@ export function MockupWorkspace({template,templates,onSelectTemplate,slots,edite
       <h2>Mockup collection</h2>
       {collection}
     </aside>
-    <section className="mockup-stage retro-grid" aria-label="Mockup workspace">
+    <section className={'mockup-stage retro-grid'+(birthdaySettings?' birthday-stage':'')} aria-label="Mockup workspace">
       <div className="mockup-stage-heading"><h1>{template.name}</h1><span>{template.width} × {template.height} · PNG</span><button className="mockup-collection-trigger" onClick={()=>setGalleryOpen(true)}><LayoutGrid size={15}/> Change mockup</button></div>
+      {birthdaySettings&&<div className="birthday-controls" aria-label="Birthday backdrop settings">
+        <label className="birthday-age"><span>Age</span><select value={birthdaySettings.age} onChange={e=>onBirthdaySettings({...birthdaySettings,age:Number(e.target.value)})} aria-label="Birthday age">
+          {Array.from({length:BIRTHDAY_MAX_AGE-BIRTHDAY_MIN_AGE+1},(_,i)=>i+BIRTHDAY_MIN_AGE).map(age=><option key={age} value={age}>{age}</option>)}
+        </select></label>
+        <label className="birthday-material"><span>Balloon color</span><select aria-label="Balloon color" value={birthdaySettings.color} onChange={e=>onBirthdaySettings({...birthdaySettings,color:e.target.value as BalloonColor})}>
+          <option value="rose-gold">Rose gold</option><option value="gold">Gold</option><option value="silver">Silver</option>
+        </select></label>
+      </div>}
       <div className="mockup-preview" style={{aspectRatio: template.width+'/'+template.height,'--scene-ratio':template.width/template.height} as CSSProperties}>
         {!canvas && <img src={template.preview} alt={template.name+" example"} />}
         <canvas ref={canvasRef} hidden={!canvas} aria-label={template.name+" mockup preview. Select a print to edit it."} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*template.width,y=(e.clientY-r.top)/r.height*template.height;const hit=template.slots.map((slot,i)=>({slot,i})).sort((a,b)=>(b.slot.zIndex??0)-(a.slot.zIndex??0)).find(({slot})=>pointInPolygon(x,y,slot.paper??slot.visible??slot.corners));if(hit)onSelectSlot(hit.i)}} />

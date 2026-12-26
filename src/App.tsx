@@ -14,6 +14,7 @@ import { MOCKUP_PRESETS } from './data/mockups';
 import { Header } from './components/Header';
 import { MockupWorkspace } from './components/MockupWorkspace';
 import { renderPhotoMockup, type PhotoMockup } from './utils/mockupRenderer';
+import { DEFAULT_BIRTHDAY_SETTINGS, type BirthdaySettings } from './utils/birthdayRenderer';
 import { DENIM_MOCKUP, PHOTO_MOCKUPS } from './data/photoMockups';
 import { Sidebar } from './components/Sidebar';
 import { Workspace } from './components/Workspace';
@@ -77,25 +78,28 @@ export default function App() {
   const setMockupSlots=(update:PolaroidCardType[]|((cards:PolaroidCardType[])=>PolaroidCardType[]))=>{
     setMockupDrafts(prev=>({...prev,[activeMockup.id]:typeof update==='function'?update(prev[activeMockup.id]):update}));
   };
+  const [birthdaySettings,setBirthdaySettings]=useState<BirthdaySettings>(DEFAULT_BIRTHDAY_SETTINGS);
+  const sceneSettings=activeMockup.birthday?birthdaySettings:undefined;
   const [selectedMockupSlot,setSelectedMockupSlot] = useState(0);
   const mockupVisited = useRef(isMockup);
-  const [mockupResult, setMockupResult] = useState<{slots:PolaroidCardType[]; canvas:HTMLCanvasElement|null; error:string}|null>(null);
+  const [mockupResult, setMockupResult] = useState<{slots:PolaroidCardType[]; settings?:BirthdaySettings; canvas:HTMLCanvasElement|null; error:string}|null>(null);
   const [mockupRetry,setMockupRetry] = useState(0);
   const [mockupUploads,setMockupUploads] = useState(0);
-  const mockupReady = mockupResult?.slots===mockupSlots && !!mockupResult.canvas;
-  const mockupError = mockupResult?.slots===mockupSlots ? mockupResult.error : '';
+  const mockupCurrent = mockupResult?.slots===mockupSlots && mockupResult?.settings===sceneSettings;
+  const mockupReady = mockupCurrent && !!mockupResult?.canvas;
+  const mockupError = mockupCurrent ? mockupResult?.error??'' : '';
   const mockupBusy = isMockup && (mockupUploads>0 || (!mockupReady && !mockupError));
 
   useEffect(()=>{
-    if(!isMockup || mockupResult?.slots===mockupSlots) return;
+    if(!isMockup || mockupCurrent) return;
     let canceled=false;
-    const timer=window.setTimeout(()=>renderPhotoMockup(activeMockup,mockupSlots).then(canvas=>{
-      if(!canceled) setMockupResult({slots:mockupSlots,canvas,error:''});
+    const timer=window.setTimeout(()=>renderPhotoMockup(activeMockup,mockupSlots,activeMockup.width,sceneSettings).then(canvas=>{
+      if(!canceled) setMockupResult({slots:mockupSlots,settings:sceneSettings,canvas,error:''});
     }).catch(()=>{
-      if(!canceled) setMockupResult({slots:mockupSlots,canvas:null,error:'Could not create the mockup. Please try again.'});
+      if(!canceled) setMockupResult({slots:mockupSlots,settings:sceneSettings,canvas:null,error:'Could not create the mockup. Please try again.'});
     }),100);
     return ()=>{canceled=true;window.clearTimeout(timer)};
-  },[isMockup,activeMockup,mockupSlots,mockupRetry,mockupResult]);
+  },[isMockup,activeMockup,mockupSlots,mockupRetry,mockupResult,sceneSettings,mockupCurrent]);
 
   useEffect(()=>{
     const url=new URL(window.location.href);
@@ -368,7 +372,7 @@ export default function App() {
   // 4. Board Reset action
   const handleReset = () => {
     if (!confirm(isMockup ? 'Reset this mockup to its example photos?' : 'Clear the current work? This cannot be undone.')) return;
-    if (isMockup) { setMockupSlots(sampleMockupCards(activeMockup)); setSelectedMockupSlot(0); return; }
+    if (isMockup) { setMockupSlots(sampleMockupCards(activeMockup)); if(activeMockup.birthday)setBirthdaySettings(DEFAULT_BIRTHDAY_SETTINGS); setSelectedMockupSlot(0); return; }
     if (mode === 'single') {
       setSingleCard(null);
     } else {
@@ -391,7 +395,7 @@ export default function App() {
 
       if (isMockup && mockupResult?.canvas) {
         canvas = mockupResult.canvas;
-        filename = `stilltape-${activeMockup.id}-${Date.now()}.png`;
+        filename = `stilltape-${activeMockup.id}${sceneSettings?'-'+sceneSettings.age:''}-${Date.now()}.png`;
       } else if (mode === 'single' && singleCard) {
         canvas = await renderPolaroidToCanvas(singleCard, 1600); // Super crisp 1600px print width
         filename = `stilltape-print-${Date.now()}.png`;
@@ -456,6 +460,7 @@ export default function App() {
 
       {isMockup ? <MockupWorkspace
         template={activeMockup} templates={PHOTO_MOCKUPS} onSelectTemplate={selectMockup}
+        birthdaySettings={sceneSettings} onBirthdaySettings={setBirthdaySettings}
         slots={mockupSlots} editedPhotos={editedPhotos}
         canvas={mockupResult?.canvas ?? null}
         busy={mockupBusy} error={mockupError}

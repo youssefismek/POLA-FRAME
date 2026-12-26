@@ -34,6 +34,23 @@ const scene=(id:string,name:string,group:PhotoMockup['group'],slots:MockupSlot[]
 });
 
 export const PHOTO_MOCKUPS:readonly PhotoMockup[]=[
+  {
+    id:'birthday-balloons',name:'Birthday Balloons',group:'Birthday & Celebrations',
+    width:1068,height:1473,image:'/mockups/birthday-foreground.webp',preview:'/mockups/birthday-balloons-preview.webp',
+    birthday:{
+      wall:'/mockups/birthday-wall.webp',balloons:'/mockups/birthday-digits.webp',
+      digits:[[36,23,322,415],[427,23,231,407],[734,23,297,408],[1088,22,287,411],[1425,24,316,407],
+        [35,466,293,407],[376,465,304,408],[733,467,301,405],[1076,461,306,413],[1439,462,306,411]],
+      balloonTop:.13,balloonHeight:.52
+    },
+    slots:[{
+      label:'Photo',photoRatio:.892,opaqueAperture:true,
+      corners:[[284,511],[804,507],[804,1090],[286,1090]],
+      paper:[[261,478],[827,472],[827,1245],[262,1247]],
+      caption:[[365,1111],[799,1111],[799,1224],[365,1224]],
+      occluders:[[[250,1126],[281,1111],[312,1110],[344,1124],[365,1155],[366,1181],[346,1223],[305,1259],[258,1281],[238,1229]]]
+    }]
+  },
   DENIM_MOCKUP,
   scene('silk-trio','Silk Trio','Tabletop',[
     mapped('Top',[[533,76],[885,152],[823,507],[471,446]],[.055,.065,.055,.24]),
@@ -78,4 +95,4 @@ export const PHOTO_MOCKUPS:readonly PhotoMockup[]=[
     }),
   ]),
 ];
-export const MOCKUP_GROUPS:readonly PhotoMockup['group'][]=['Tabletop','Cameras','In Hand'];
+export const MOCKUP_GROUPS:readonly PhotoMockup['group'][]=['Birthday & Celebrations','Tabletop','Cameras','In Hand'];
