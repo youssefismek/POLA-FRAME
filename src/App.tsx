@@ -12,6 +12,7 @@ import {
 } from './data/filters';
 import { MOCKUP_PRESETS } from './data/mockups';
 import { Header } from './components/Header';
+import { MockupDownload } from './components/MockupDownload';
 import { Sidebar } from './components/Sidebar';
 import { Workspace } from './components/Workspace';
 import { renderPolaroidToCanvas, renderCollageToCanvas, loadImage } from './utils/canvasRenderer';
@@ -58,6 +59,7 @@ export default function App() {
   const [collageCards, setCollageCards] = useState<PolaroidCardType[]>([]);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [showDownload, setShowDownload] = useState(false);
 
   // Mobile Floating Menu States
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -359,11 +361,13 @@ export default function App() {
             setSelectedCardId(collageCards[0].id);
           }
         }}
-        onExport={handleExport}
+        onExport={() => setShowDownload(true)}
         isExporting={isExporting}
         onReset={handleReset}
         hasCards={activeCards.length > 0}
       />
+
+      {showDownload && activeCards.length > 0 && <MockupDownload cards={activeCards} mode={mode} onClose={() => setShowDownload(false)} onOriginal={handleExport} />}
 
       {/* Main Studio Body */}
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">

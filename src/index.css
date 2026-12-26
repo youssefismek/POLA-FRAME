@@ -93,3 +93,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .print-caption { left:5.5%; right:5.5%; bottom:9.9cqw; line-height:1.12; white-space:nowrap; overflow:hidden; transform-origin:center; }
 .print-caption { translate:0 50%; }
 .print-date { right:6.1%; bottom:1.25cqw; max-width:88%; overflow:hidden; white-space:nowrap; font-size:1.6cqw; line-height:1; }
+
+/* Download choices and photographic scene preview */
+.download-dialog { position:fixed; inset:0; margin:auto; padding:0; width:min(920px,calc(100vw - 28px)); max-height:calc(100dvh - 28px); overflow:auto; border:2px solid #242322; background:#faf5e9; color:#242322; box-shadow:6px 6px 0 #24232277; }
+.download-dialog::backdrop { background:#202820a8; }
+.download-dialog-inner { padding:22px; }
+.download-dialog-header { display:flex; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid #c9c5b8; }
+.download-dialog-header h2 { font-size:24px; font-weight:800; flex:1; }
+.download-dialog-header button { cursor:pointer; padding:6px; }
+.download-options { display:grid; gap:12px; margin-top:20px; }
+.download-options button { display:flex; align-items:center; gap:14px; padding:18px; text-align:left; background:#f0e6d4; border:1px solid #242322; box-shadow:2px 2px 0 #242322; cursor:pointer; color:#294d39; }
+.download-options button:hover { background:#e0e6d6; }
+.download-options button span { flex:1; display:grid; gap:4px; }
+.download-options button strong { font-size:16px; color:#242322; }
+.download-options button small { color:#555b50; font-size:13px; }
+.mockup-editor { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); gap:22px; margin-top:20px; align-items:start; }
+.mockup-preview { position:relative; background:#e2dfd6; overflow:hidden; }
+.mockup-preview canvas { display:block; width:100%; height:auto; }
+.mockup-loading { position:absolute; inset:0; display:grid; place-items:center; background:#faf5e9c7; font-weight:700; }
+.mockup-panel { display:grid; gap:14px; }
+.mockup-panel p { font-size:13px; line-height:1.5; color:#666a5e; }
+.mockup-slots { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.mockup-slot { display:flex; gap:9px; align-items:center; padding:8px; background:#f3ead9; border:1px solid #c9c5b8; min-width:0; }
+.mockup-slot img { width:40px; height:52px; object-fit:cover; border:1px solid #c9c5b8; }
+.mockup-slot div { min-width:0; flex:1; }
+.mockup-slot strong { font-size:12px; display:block; }
+.mockup-slot label { display:block; cursor:pointer; font-size:11px; color:#a93b26; text-decoration:underline; margin-top:4px; }
+.mockup-slot label input { position:absolute; width:1px; height:1px; opacity:0; }
+.mockup-slot label:focus-within { outline:2px solid #a93b26; }
+.mockup-slot select { font-size:10px; max-width:100%; }
+.mockup-download-button { display:flex; justify-content:center; align-items:center; gap:9px; color:white; background:#a93b26; border:1px solid #242322; box-shadow:2px 2px 0 #242322; padding:13px 9px; font-size:14px; font-weight:700; cursor:pointer; }
+.mockup-download-button:disabled { opacity:.5; cursor:wait; }
+.mockup-note { text-align:center; font-size:11px; color:#666a5e; }
+@media(max-width:620px) { .download-dialog-inner { padding:14px; } .download-dialog-header h2 { font-size:20px; } .mockup-editor { grid-template-columns:1fr; gap:14px; } .mockup-preview { max-width:320px; width:100%; margin:auto; } }
