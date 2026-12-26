@@ -247,3 +247,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .birthday-controls { grid-template-columns: minmax(70px,1fr) minmax(100px,1.4fr); }
   .birthday-wall { grid-column:1/-1; }
 }
+
+.editor-legal-links { display:flex; flex-shrink:0; gap:16px; flex-wrap:wrap; justify-content:center; align-items:center; padding:5px 0; color:#405843; font-size:12px; }
+.editor-legal-links a { text-decoration:underline; text-underline-offset:3px; }

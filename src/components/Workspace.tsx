@@ -1,3 +1,4 @@
+import { LegalLinks } from './LegalLinks';
 import React, { useRef, useState } from 'react';
 import { PolaroidCard as PolaroidCardType, CollageSettings } from '../types';
 import { PolaroidCard } from './PolaroidCard';
@@ -383,6 +384,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
           </div>
         </div>
       )}
+      <LegalLinks />
     </div>
   );
 };

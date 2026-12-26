@@ -1,3 +1,4 @@
+import { LegalLinks } from './LegalLinks';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Upload, ImagePlus, Pencil, LayoutGrid, X } from 'lucide-react';
 import { MOCKUP_GROUPS } from '../data/photoMockups';
@@ -84,6 +85,7 @@ export function MockupWorkspace({template,templates,onSelectTemplate,birthdaySet
           <button onClick={onImport}><ImagePlus size={14}/> Fill all</button>
         </div>}
       </div>
+      <LegalLinks />
     </section>
     <aside className="mockup-panel" aria-label="Mockup photo controls">
       <h2>Your photos</h2>
