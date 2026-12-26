@@ -12,7 +12,9 @@ import {
 } from './data/filters';
 import { MOCKUP_PRESETS } from './data/mockups';
 import { Header } from './components/Header';
-import { MockupDownload } from './components/MockupDownload';
+import { MockupWorkspace } from './components/MockupWorkspace';
+import { renderPhotoMockup } from './utils/mockupRenderer';
+import { DENIM_MOCKUP } from './data/photoMockups';
 import { Sidebar } from './components/Sidebar';
 import { Workspace } from './components/Workspace';
 import { renderPolaroidToCanvas, renderCollageToCanvas, loadImage } from './utils/canvasRenderer';
@@ -53,13 +55,40 @@ const SAMPLE_PHOTOS = [
   }
 ];
 
+function sampleMockupCards(): PolaroidCardType[] {
+  return SAMPLE_PHOTOS.map((sample,i)=>({
+    id:'mockup-sample-'+i, imageUrl:sample.url, originalWidth:627, originalHeight:627,
+    filter:{...DEFAULT_FILTER_SETTINGS},frame:{...DEFAULT_FRAME_SETTINGS,caption:''},
+    x:50,y:50,rotation:0,scale:1,zIndex:i
+  }));
+}
+
 export default function App() {
   const [mode, setMode] = useState<'single' | 'collage'>(() => new URLSearchParams(window.location.search).get('mode') === 'collage' ? 'collage' : 'single');
   const [singleCard, setSingleCard] = useState<PolaroidCardType | null>(null);
   const [collageCards, setCollageCards] = useState<PolaroidCardType[]>([]);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
-  const [showDownload, setShowDownload] = useState(false);
+  const [isMockup, setIsMockup] = useState(()=>new URLSearchParams(window.location.search).get('mode')==='mockups');
+  const [mockupSlots, setMockupSlots] = useState<PolaroidCardType[]>(sampleMockupCards);
+  const mockupVisited = useRef(isMockup);
+  const [mockupResult, setMockupResult] = useState<{slots:PolaroidCardType[]; canvas:HTMLCanvasElement|null; error:string}|null>(null);
+  const [mockupRetry,setMockupRetry] = useState(0);
+  const [mockupUploads,setMockupUploads] = useState(0);
+  const mockupReady = mockupResult?.slots===mockupSlots && !!mockupResult.canvas;
+  const mockupError = mockupResult?.slots===mockupSlots ? mockupResult.error : '';
+  const mockupBusy = isMockup && (mockupUploads>0 || (!mockupReady && !mockupError));
+
+  useEffect(()=>{
+    if(!isMockup || mockupResult?.slots===mockupSlots) return;
+    let canceled=false;
+    renderPhotoMockup(DENIM_MOCKUP,mockupSlots).then(canvas=>{
+      if(!canceled) setMockupResult({slots:mockupSlots,canvas,error:''});
+    }).catch(()=>{
+      if(!canceled) setMockupResult({slots:mockupSlots,canvas:null,error:'Could not create the mockup. Please try again.'});
+    });
+    return ()=>{canceled=true};
+  },[isMockup,mockupSlots,mockupRetry,mockupResult]);
 
   // Mobile Floating Menu States
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -92,7 +121,7 @@ export default function App() {
   useEffect(() => {
     if (isExporting) return;
     const current = new Set<string>();
-    for (const card of [singleCard, ...collageCards]) {
+    for (const card of [singleCard, ...collageCards, ...mockupSlots]) {
       for (const url of [card?.imageUrl, card?.imageUrl2]) {
         if (url?.startsWith('blob:')) current.add(url);
       }
@@ -100,7 +129,7 @@ export default function App() {
     if (collageSettings.backgroundImageUrl?.startsWith('blob:')) current.add(collageSettings.backgroundImageUrl);
     for (const url of previousUrls.current) if (!current.has(url)) URL.revokeObjectURL(url);
     previousUrls.current = current;
-  }, [singleCard, collageCards, collageSettings.backgroundImageUrl, isExporting]);
+  }, [singleCard, collageCards, mockupSlots, collageSettings.backgroundImageUrl, isExporting]);
 
   const makeCard = (id: string, imageUrl: string, width: number, height: number, captionText?: string): PolaroidCardType => ({
     id, imageUrl, originalWidth: width, originalHeight: height,
@@ -289,9 +318,28 @@ export default function App() {
     }
   };
 
+  const editedPhotos = [
+    ...(singleCard ? [{card:singleCard,label:'Single photo'}] : []),
+    ...collageCards.map((card,i)=>({card,label:'Collage photo '+(i+1)}))
+  ];
+  const fillMockup = (cards:PolaroidCardType[]) => {
+    if(cards.length) setMockupSlots(Array.from({length:DENIM_MOCKUP.slots.length},(_,i)=>cards[i%cards.length]));
+  };
+  const chooseMockupPhoto = (index:number,card:PolaroidCardType) => {
+    setMockupSlots(prev=>prev.map((c,i)=>i===index?card:c));
+  };
+  const handleMockupUpload = async (index:number,file:File) => {
+    setMockupUploads(n=>n+1);
+    try {
+      const {url,width,height}=await loadLocalImage(file);
+      setMockupSlots(prev=>prev.map((card,i)=>i===index?{...card,imageUrl:url,originalWidth:width,originalHeight:height,imageUrl2:undefined,doubleExposureEnabled:false}:card));
+    } catch(error){reportImageError(error);} finally {setMockupUploads(n=>Math.max(0,n-1));}
+  };
+
   // 4. Board Reset action
   const handleReset = () => {
-    if (!confirm('Clear the current work? This cannot be undone.')) return;
+    if (!confirm(isMockup ? 'Reset this mockup to its example photos?' : 'Clear the current work? This cannot be undone.')) return;
+    if (isMockup) { setMockupSlots(sampleMockupCards()); return; }
     if (mode === 'single') {
       setSingleCard(null);
     } else {
@@ -302,7 +350,7 @@ export default function App() {
 
   // 5. HD Canvas Download Export action
   const handleExport = async () => {
-    if (activeCards.length === 0 || isExporting) return;
+    if (isExporting || (isMockup ? (!mockupReady || mockupUploads>0) : activeCards.length === 0)) return;
     setIsExporting(true);
 
     try {
@@ -312,7 +360,10 @@ export default function App() {
       let canvas: HTMLCanvasElement;
       let filename = '';
 
-      if (mode === 'single' && singleCard) {
+      if (isMockup && mockupResult?.canvas) {
+        canvas = mockupResult.canvas;
+        filename = `stilltape-denim-pocket-${Date.now()}.png`;
+      } else if (mode === 'single' && singleCard) {
         canvas = await renderPolaroidToCanvas(singleCard, 1600); // Super crisp 1600px print width
         filename = `stilltape-print-${Date.now()}.png`;
       } else {
@@ -353,21 +404,39 @@ export default function App() {
       
       {/* App Header */}
       <Header
-        mode={mode}
+        mode={isMockup ? 'mockups' : mode}
         setMode={(newMode) => {
+          setIsMobileMenuOpen(false); setActiveMobileSection(null);
+          if (newMode==='mockups') {
+            if(!mockupVisited.current) {
+              fillMockup(activeCards);
+              mockupVisited.current=true;
+            }
+            setIsMockup(true);
+            return;
+          }
+          setIsMockup(false);
           setMode(newMode);
           // Auto select if switching to collage
           if (newMode === 'collage' && collageCards.length > 0) {
             setSelectedCardId(collageCards[0].id);
           }
         }}
-        onExport={() => setShowDownload(true)}
+        onExport={handleExport}
         isExporting={isExporting}
         onReset={handleReset}
-        hasCards={activeCards.length > 0}
+        hasCards={isMockup || activeCards.length > 0}
+        canExport={isMockup ? mockupReady && mockupUploads===0 : activeCards.length > 0}
       />
 
-      {showDownload && activeCards.length > 0 && <MockupDownload cards={activeCards} mode={mode} onClose={() => setShowDownload(false)} onOriginal={handleExport} />}
+      {isMockup ? <MockupWorkspace
+        slots={mockupSlots} editedPhotos={editedPhotos}
+        canvas={mockupResult?.canvas ?? null}
+        busy={mockupBusy} error={mockupError}
+        onUpload={handleMockupUpload} onChoose={chooseMockupPhoto}
+        onImport={()=>fillMockup(editedPhotos.map(p=>p.card))}
+        onRetry={()=>{setMockupResult(null);setMockupRetry(n=>n+1)}}
+      /> : <>
 
       {/* Main Studio Body */}
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
@@ -597,6 +666,7 @@ export default function App() {
           )}
         </div>
       )}
+      </>}
     </div>
   );
 }
