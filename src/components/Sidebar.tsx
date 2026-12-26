@@ -528,7 +528,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {activeMobileSection === 'caption' && hasSelectedCard && (
             <div className="space-y-3.5 p-0.5">
-              {mockupCaptionHidden && <p className="text-xs text-slate-500">The denim pocket hides the caption and date on this print.</p>}
+              {mockupCaptionHidden && <p className="text-xs text-slate-500">The scene hides the caption and date on this print.</p>}
               {/* Text Area */}
               <div className="space-y-1.5">
                 <label className="text-[11px] font-bold text-slate-700 block">Caption Text</label>
@@ -1268,7 +1268,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {openSections.caption && (
               <div className="p-4 space-y-4 animate-fade-in text-slate-800">
                 
-                {mockupCaptionHidden && <p className="text-xs text-slate-500">The denim pocket hides the caption and date on this print.</p>}
+                {mockupCaptionHidden && <p className="text-xs text-slate-500">The scene hides the caption and date on this print.</p>}
                 {/* Caption Text Box */}
                 <div className="space-y-1.5">
                   <label className="text-xs text-slate-600 font-medium block">Write Caption Text</label>

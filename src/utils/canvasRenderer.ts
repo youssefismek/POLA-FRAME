@@ -62,7 +62,8 @@ function createNoiseCanvas(width: number, height: number, intensity: number): HT
 // Draw a single Polaroid card on a custom offscreen canvas and return it
 export async function renderPolaroidToCanvas(
   card: PolaroidCard,
-  targetWidth = 1200
+  targetWidth = 1200,
+  photoRatio?: number
 ): Promise<HTMLCanvasElement> {
   const { 
     filter, 
@@ -99,6 +100,7 @@ export async function renderPolaroidToCanvas(
     imgHeight = imgWidth * 0.5625;
   }
 
+  if(photoRatio && Number.isFinite(photoRatio) && photoRatio>0) imgHeight=imgWidth/photoRatio;
   imgHeight = Math.round(imgHeight);
   const targetHeight = imgHeight + topBorder + bottomBorder;
 

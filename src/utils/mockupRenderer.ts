@@ -6,6 +6,9 @@ export type Quad = readonly [Point, Point, Point, Point];
 export interface MockupSlot {
   // Clockwise from top left, in original background image pixels.
   corners: Quad;
+  label?: string;
+  photoRatio?: number;
+  occluders?: readonly (readonly Point[])[];
   // Visible part of the image window (e.g. clipped by a pocket or another print).
   visible?: readonly Point[];
   zIndex?: number;
@@ -13,6 +16,9 @@ export interface MockupSlot {
   caption?: Quad;
 }
 export interface PhotoMockup {
+  id: string;
+  group: 'Tabletop' | 'Cameras' | 'In Hand';
+  preview: string;
   name: string;
   image: string;
   width: number;
@@ -141,7 +147,7 @@ async function captionLayer(card:PolaroidCard){
   }
   return canvas;
 }
-const cache=new WeakMap<PolaroidCard,Promise<HTMLCanvasElement>>();
+const cache=new WeakMap<PolaroidCard,Map<number,Promise<HTMLCanvasElement>>>();
 
 export async function renderPhotoMockup(template: PhotoMockup, cards: readonly PolaroidCard[], width=template.width) {
   if(cards.length!==template.slots.length) throw new Error('Each mockup slot needs a photo');
@@ -157,10 +163,13 @@ export async function renderPhotoMockup(template: PhotoMockup, cards: readonly P
   for(const i of ordered){
     const card=cards[i], slot=template.slots[i];
     const quad=slot.corners.map(scaled) as unknown as Quad;
-    const occluders=ordered.slice(ordered.indexOf(i)+1).map(j=>template.slots[j].paper).filter((p):p is readonly Point[]=>!!p).map(p=>p.map(scaled));
+    const occluders=[...(slot.occluders??[]),...ordered.slice(ordered.indexOf(i)+1).map(j=>template.slots[j].paper).filter((p):p is readonly Point[]=>!!p)].map(p=>p.map(scaled));
     if(slot.paper) tintPaper(ctx,original,slot.paper.map(scaled),quad,card.frame.style,occluders);
-    if(!cache.has(card)) cache.set(card,(async()=>{
-      const print=await renderPolaroidToCanvas({...card,frame:{...card.frame,aspectRatio:'4:5',caption:'',showDate:false,style:'classic'}},1200);
+    const ratio=slot.photoRatio??0.8;
+    if(!cache.has(card)) cache.set(card,new Map());
+    const crops=cache.get(card)!;
+    if(!crops.has(ratio)) crops.set(ratio,(async()=>{
+      const print=await renderPolaroidToCanvas({...card,frame:{...card.frame,aspectRatio:'4:5',caption:'',showDate:false,style:'classic'}},1200,ratio);
       // Extract the edited photograph, not its digital paper border.
       const border=Math.round(print.width*.055);
       const crop=document.createElement('canvas');
@@ -168,8 +177,8 @@ export async function renderPhotoMockup(template: PhotoMockup, cards: readonly P
       crop.height=print.height-border-Math.round(print.width*.22);
       crop.getContext('2d')!.drawImage(print,border,border,crop.width,crop.height,0,0,crop.width,crop.height);
       return crop;
-    })().catch(error=>{cache.delete(card);throw error}));
-    const source=await cache.get(card)!;
+    })().catch(error=>{crops.delete(ratio);throw error}));
+    const source=await crops.get(ratio)!;
     project(ctx,source,quad,(slot.visible??slot.corners).map(scaled),original);
     if(slot.caption && (card.frame.caption.trim() || (card.frame.showDate && card.frame.dateText.trim()))){
       const caption=slot.caption.map(scaled) as unknown as Quad;

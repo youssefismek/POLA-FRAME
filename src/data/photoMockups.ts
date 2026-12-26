@@ -1,11 +1,81 @@
-import type { PhotoMockup } from '../utils/mockupRenderer';
+import type { PhotoMockup, MockupSlot, Quad, Point } from '../utils/mockupRenderer';
 // Original generated denim photograph, with four precisely mapped photo windows.
 export const DENIM_MOCKUP: PhotoMockup = {
-  name:'Denim Pocket', image:'/mockups/denim-pocket.webp', width:1122, height:1402,
+  id:'denim-pocket', group:'Tabletop', preview:'/mockups/denim-pocket-preview.webp', name:'Denim Pocket', image:'/mockups/denim-pocket.webp', width:1122, height:1402,
   slots:[
-    { paper:[[578,76],[912,169],[841,415],[767,435],[697,445],[483,452]], corners:[[590,124],[879,206],[773,570],[485,488]], visible:[[579,117],[890,198],[817,425],[767,435],[697,445],[507,454],[493,447]] },
-    { paper:[[23,440],[326,348],[489,829],[178,915]], caption:[[184,824],[358,769],[376,837],[205,893]], corners:[[56,477],[321,392],[435,732],[169,817]], visible:[[50,470],[326,382],[414,650],[379,755],[169,825]] },
-    { paper:[[466,495],[777,596],[620,1087],[307,995]], caption:[[355,920],[626,1000],[609,1066],[330,985]], corners:[[474,542],[740,631],[624,986],[355,905]], zIndex:1 },
-    { paper:[[661,642],[1024,610],[1072,1120],[721,1153]], caption:[[738,1054],[1035,1027],[1048,1094],[746,1120]], corners:[[699,680],[1004,652],[1039,1021],[734,1047]] }
+    { label:'Pocket', paper:[[578,76],[912,169],[841,415],[767,435],[697,445],[483,452]], corners:[[590,124],[879,206],[773,570],[485,488]], visible:[[579,117],[890,198],[817,425],[767,435],[697,445],[507,454],[493,447]] },
+    { label:'Left', paper:[[23,440],[326,348],[489,829],[178,915]], caption:[[184,824],[358,769],[376,837],[205,893]], corners:[[56,477],[321,392],[435,732],[169,817]], visible:[[50,470],[326,382],[414,650],[379,755],[169,825]] },
+    { label:'Center', paper:[[466,495],[777,596],[620,1087],[307,995]], caption:[[355,920],[626,1000],[609,1066],[330,985]], corners:[[474,542],[740,631],[624,986],[355,905]], zIndex:1 },
+    { label:'Right', paper:[[661,642],[1024,610],[1072,1120],[721,1153]], caption:[[738,1054],[1035,1027],[1048,1094],[746,1120]], corners:[[699,680],[1004,652],[1039,1021],[734,1047]] }
   ]
 };
+
+// Each scene preserves the real photographed paper and uses its own perspective.
+// The slot geometry is measured in source pixels, clockwise from the print's top left.
+function mapped(label:string, aperture:Quad, margins:readonly [number,number,number,number], options:Partial<MockupSlot>={}):MockupSlot {
+  const [a,b,c,d]=aperture;
+  const uv=(u:number,v:number):Point=>[
+    a[0]*(1-u)*(1-v)+b[0]*u*(1-v)+c[0]*u*v+d[0]*(1-u)*v,
+    a[1]*(1-u)*(1-v)+b[1]*u*(1-v)+c[1]*u*v+d[1]*(1-u)*v
+  ];
+  const rect=(l:number,t:number,r:number,bt:number):Quad=>[uv(l,t),uv(r,t),uv(r,bt),uv(l,bt)];
+  const [l,t,r,bt]=margins;
+  const dist=(p:Point,q:Point)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+  return {
+    label, corners:rect(-.037,-.037,1.037,1.037),
+    photoRatio:(dist(a,b)+dist(c,d))/(dist(a,d)+dist(b,c)),
+    paper:rect(-l,-t,1+r,1+bt),
+    caption:rect(.04,1+bt*.16,.96,1+bt*.82),
+    ...options
+  };
+}
+const scene=(id:string,name:string,group:PhotoMockup['group'],slots:MockupSlot[],width=1122,height=1402):PhotoMockup=>({
+  id,name,group,slots,width,height,image:'/mockups/'+id+'.webp',preview:'/mockups/'+id+'-preview.webp'
+});
+
+export const PHOTO_MOCKUPS:readonly PhotoMockup[]=[
+  DENIM_MOCKUP,
+  scene('silk-trio','Silk Trio','Tabletop',[
+    mapped('Top',[[533,76],[885,152],[823,507],[471,446]],[.055,.065,.055,.24]),
+    mapped('Left',[[54,594],[386,499],[482,856],[150,949]],[.055,.065,.055,.26]),
+    mapped('Right',[[715,710],[1022,882],[830,1244],[515,1076]],[.055,.065,.055,.24]),
+  ]),
+  scene('lace-trio','Lace & Wood','Tabletop',[
+    mapped('Top',[[473,187],[758,181],[772,534],[484,543]],[.07,.07,.07,.22]),
+    mapped('Left',[[84,536],[373,468],[459,822],[166,897]],[.065,.065,.065,.22]),
+    mapped('Right',[[685,707],[978,780],[889,1154],[585,1073]],[.065,.065,.065,.21]),
+  ]),
+  scene('blue-camera','Blue Instant','Cameras',[
+    mapped('Photo',[[403,146],[711,146],[711,562],[405,564]],[.065,.08,.065,.16]),
+  ]),
+  scene('camera-spread','Camera Roll','Cameras',[
+    mapped('Top right',[[706,263],[997,318],[941,608],[649,554]],[.065,.065,.065,.23]),
+    mapped('Top left',[[237,509],[530,482],[564,759],[267,792]],[.07,.065,.07,.24]),
+    mapped('Bottom left',[[184,957],[479,899],[535,1192],[239,1251]],[.065,.065,.065,.23]),
+    mapped('Bottom right',[[643,845],[942,881],[901,1179],[601,1144]],[.065,.065,.065,.23]),
+  ]),
+  scene('white-camera','Flash Print','Cameras',[
+    mapped('Photo',[[968,111],[1180,420],[659,769],[470,450]],[.065,.055,.065,.18],{
+      paper:[[977,83],[1211,423],[550,869],[362,500]],
+      caption:[[451,509],[618,779],[561,815],[394,548]]
+    }),
+  ],1254,1254),
+  scene('handheld-camera','In the Moment','In Hand',[
+    mapped('Left',[[99,574],[478,491],[569,878],[187,964]],[.055,.08,.055,.21],{
+      paper:[[64,544],[502,441],[587,909],[176,1087]],
+      occluders:[[[482,965],[515,961],[554,984],[568,1027],[548,1075],[481,1083],[439,1057]]]
+    }),
+    mapped('Right',[[683,521],[1049,634],[933,1020],[565,915]],[.065,.075,.065,.24],{
+      paper:[[673,472],[1092,595],[928,1153],[519,1026]],
+      occluders:[[[482,965],[515,961],[554,984],[568,1027],[548,1075],[481,1083],[439,1057]]],
+      zIndex:1
+    }),
+  ]),
+  scene('denim-in-hand','Denim in Hand','In Hand',[
+    mapped('Photo',[[295,199],[865,244],[808,929],[250,894]],[.065,.065,.065,.18],{
+      paper:[[258,143],[910,188],[834,1101],[202,1067]],
+      occluders:[[[157,935],[223,923],[282,929],[331,969],[334,1017],[301,1073],[240,1102],[177,1098],[132,1044]]]
+    }),
+  ]),
+];
+export const MOCKUP_GROUPS:readonly PhotoMockup['group'][]=['Tabletop','Cameras','In Hand'];

@@ -13,8 +13,8 @@ import {
 import { MOCKUP_PRESETS } from './data/mockups';
 import { Header } from './components/Header';
 import { MockupWorkspace } from './components/MockupWorkspace';
-import { renderPhotoMockup } from './utils/mockupRenderer';
-import { DENIM_MOCKUP } from './data/photoMockups';
+import { renderPhotoMockup, type PhotoMockup } from './utils/mockupRenderer';
+import { DENIM_MOCKUP, PHOTO_MOCKUPS } from './data/photoMockups';
 import { Sidebar } from './components/Sidebar';
 import { Workspace } from './components/Workspace';
 import { renderPolaroidToCanvas, renderCollageToCanvas, loadImage } from './utils/canvasRenderer';
@@ -55,12 +55,12 @@ const SAMPLE_PHOTOS = [
   }
 ];
 
-function sampleMockupCards(): PolaroidCardType[] {
-  return SAMPLE_PHOTOS.map((sample,i)=>({
+function sampleMockupCards(template:PhotoMockup): PolaroidCardType[] {
+  return template.slots.map((_,i)=>{ const sample=SAMPLE_PHOTOS[i%SAMPLE_PHOTOS.length]; return ({
     id:nextCardId(), imageUrl:sample.url, originalWidth:627, originalHeight:627,
     filter:{...DEFAULT_FILTER_SETTINGS},frame:{...DEFAULT_FRAME_SETTINGS,caption:'',showDate:false,dateText:getFormattedCurrentDate(),aspectRatio:'4:5'},
     x:50,y:50,rotation:0,scale:1,zIndex:i
-  }));
+  }); });
 }
 
 export default function App() {
@@ -70,7 +70,13 @@ export default function App() {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isMockup, setIsMockup] = useState(()=>['mockups','collage'].includes(new URLSearchParams(window.location.search).get('mode')??''));
-  const [mockupSlots, setMockupSlots] = useState<PolaroidCardType[]>(sampleMockupCards);
+  const [mockupId,setMockupId]=useState(DENIM_MOCKUP.id);
+  const activeMockup=PHOTO_MOCKUPS.find(template=>template.id===mockupId)??DENIM_MOCKUP;
+  const [mockupDrafts,setMockupDrafts]=useState<Record<string,PolaroidCardType[]>>(()=>({[DENIM_MOCKUP.id]:sampleMockupCards(DENIM_MOCKUP)}));
+  const mockupSlots=mockupDrafts[activeMockup.id];
+  const setMockupSlots=(update:PolaroidCardType[]|((cards:PolaroidCardType[])=>PolaroidCardType[]))=>{
+    setMockupDrafts(prev=>({...prev,[activeMockup.id]:typeof update==='function'?update(prev[activeMockup.id]):update}));
+  };
   const [selectedMockupSlot,setSelectedMockupSlot] = useState(0);
   const mockupVisited = useRef(isMockup);
   const [mockupResult, setMockupResult] = useState<{slots:PolaroidCardType[]; canvas:HTMLCanvasElement|null; error:string}|null>(null);
@@ -83,13 +89,13 @@ export default function App() {
   useEffect(()=>{
     if(!isMockup || mockupResult?.slots===mockupSlots) return;
     let canceled=false;
-    const timer=window.setTimeout(()=>renderPhotoMockup(DENIM_MOCKUP,mockupSlots).then(canvas=>{
+    const timer=window.setTimeout(()=>renderPhotoMockup(activeMockup,mockupSlots).then(canvas=>{
       if(!canceled) setMockupResult({slots:mockupSlots,canvas,error:''});
     }).catch(()=>{
       if(!canceled) setMockupResult({slots:mockupSlots,canvas:null,error:'Could not create the mockup. Please try again.'});
     }),100);
     return ()=>{canceled=true;window.clearTimeout(timer)};
-  },[isMockup,mockupSlots,mockupRetry,mockupResult]);
+  },[isMockup,activeMockup,mockupSlots,mockupRetry,mockupResult]);
 
   useEffect(()=>{
     const url=new URL(window.location.href);
@@ -130,7 +136,7 @@ export default function App() {
   useEffect(() => {
     if (isExporting) return;
     const current = new Set<string>();
-    for (const card of [singleCard, ...collageCards, ...mockupSlots]) {
+    for (const card of [singleCard, ...collageCards, ...Object.values(mockupDrafts).flat()]) {
       for (const url of [card?.imageUrl, card?.imageUrl2]) {
         if (url?.startsWith('blob:')) current.add(url);
       }
@@ -138,7 +144,7 @@ export default function App() {
     if (collageSettings.backgroundImageUrl?.startsWith('blob:')) current.add(collageSettings.backgroundImageUrl);
     for (const url of previousUrls.current) if (!current.has(url)) URL.revokeObjectURL(url);
     previousUrls.current = current;
-  }, [singleCard, collageCards, mockupSlots, collageSettings.backgroundImageUrl, isExporting]);
+  }, [singleCard, collageCards, mockupDrafts, collageSettings.backgroundImageUrl, isExporting]);
 
   const makeCard = (id: string, imageUrl: string, width: number, height: number, captionText?: string): PolaroidCardType => ({
     id, imageUrl, originalWidth: width, originalHeight: height,
@@ -332,11 +338,20 @@ export default function App() {
     ...collageCards.map((card,i)=>({card,label:'Collage photo '+(i+1)}))
   ];
   const copyMockupCard = (card:PolaroidCardType):PolaroidCardType => ({...card,id:nextCardId(),filter:{...card.filter},frame:{...card.frame,aspectRatio:'4:5'}});
+  const selectMockup=(template:PhotoMockup)=>{
+    if(template.id===activeMockup.id) return;
+    const photos=mockupSlots.some(card=>!card.imageUrl.startsWith('/samples/'))?mockupSlots:editedPhotos.map(p=>p.card);
+    setMockupDrafts(prev=>prev[template.id]?prev:{...prev,[template.id]:photos.length?template.slots.map((_,i)=>copyMockupCard(photos[i%photos.length])):sampleMockupCards(template)});
+    setMockupId(template.id);
+    setSelectedMockupSlot(0);
+    setMockupResult(null);
+    setIsMobileMenuOpen(false);setActiveMobileSection(null);setIsMobileAdjusting(false);
+  };
   const updateMockupCard = (id:string,update:(card:PolaroidCardType)=>PolaroidCardType) => {
     setMockupSlots(prev=>prev.map(card=>card.id===id?update(card):card));
   };
   const fillMockup = (cards:PolaroidCardType[]) => {
-    if(cards.length) setMockupSlots(Array.from({length:DENIM_MOCKUP.slots.length},(_,i)=>copyMockupCard(cards[i%cards.length])));
+    if(cards.length) setMockupSlots(Array.from({length:activeMockup.slots.length},(_,i)=>copyMockupCard(cards[i%cards.length])));
   };
   const chooseMockupPhoto = (index:number,card:PolaroidCardType) => {
     setMockupSlots(prev=>prev.map((c,i)=>i===index?copyMockupCard(card):c));
@@ -353,7 +368,7 @@ export default function App() {
   // 4. Board Reset action
   const handleReset = () => {
     if (!confirm(isMockup ? 'Reset this mockup to its example photos?' : 'Clear the current work? This cannot be undone.')) return;
-    if (isMockup) { setMockupSlots(sampleMockupCards()); setSelectedMockupSlot(0); return; }
+    if (isMockup) { setMockupSlots(sampleMockupCards(activeMockup)); setSelectedMockupSlot(0); return; }
     if (mode === 'single') {
       setSingleCard(null);
     } else {
@@ -376,7 +391,7 @@ export default function App() {
 
       if (isMockup && mockupResult?.canvas) {
         canvas = mockupResult.canvas;
-        filename = `stilltape-denim-pocket-${Date.now()}.png`;
+        filename = `stilltape-${activeMockup.id}-${Date.now()}.png`;
       } else if (mode === 'single' && singleCard) {
         canvas = await renderPolaroidToCanvas(singleCard, 1600); // Super crisp 1600px print width
         filename = `stilltape-print-${Date.now()}.png`;
@@ -440,13 +455,14 @@ export default function App() {
       />
 
       {isMockup ? <MockupWorkspace
+        template={activeMockup} templates={PHOTO_MOCKUPS} onSelectTemplate={selectMockup}
         slots={mockupSlots} editedPhotos={editedPhotos}
         canvas={mockupResult?.canvas ?? null}
         busy={mockupBusy} error={mockupError}
         selectedSlot={selectedMockupSlot} onSelectSlot={setSelectedMockupSlot}
         onUpload={handleMockupUpload} onChoose={(index,card)=>{chooseMockupPhoto(index,card);setSelectedMockupSlot(index)}}
         editor={<Sidebar mode="single" cards={mockupSlots} selectedCardId={mockupSlots[selectedMockupSlot]?.id ?? null}
-          collageSettings={collageSettings} mockupSlotName={['Pocket','Left','Center','Right'][selectedMockupSlot]} mockupCaptionHidden={selectedMockupSlot===0}
+          collageSettings={collageSettings} mockupSlotName={(activeMockup.slots[selectedMockupSlot]?.label??'Photo')} mockupCaptionHidden={!activeMockup.slots[selectedMockupSlot]?.caption}
           onUpdateCardFilter={(id,filter)=>updateMockupCard(id,card=>({...card,filter:{...card.filter,...filter}}))}
           onUpdateCardFrame={(id,frame)=>updateMockupCard(id,card=>({...card,frame:{...card.frame,...frame}}))}
           onUpdateCardDoubleExposure={(id,update)=>updateMockupCard(id,card=>({...card,...update}))}
@@ -591,8 +607,8 @@ export default function App() {
           mode={isMockup ? 'single' : mode}
           cards={isMockup ? mockupSlots : activeCards}
           selectedCardId={isMockup ? mockupSlots[selectedMockupSlot]?.id ?? null : selectedCardId}
-          mockupSlotName={isMockup ? ['Pocket','Left','Center','Right'][selectedMockupSlot] : undefined}
-          mockupCaptionHidden={isMockup && selectedMockupSlot===0}
+          mockupSlotName={isMockup ? (activeMockup.slots[selectedMockupSlot]?.label??'Photo') : undefined}
+          mockupCaptionHidden={isMockup && !activeMockup.slots[selectedMockupSlot]?.caption}
           collageSettings={collageSettings}
           onUpdateCardFilter={isMockup ? (id,filter)=>updateMockupCard(id,card=>({...card,filter:{...card.filter,...filter}})) : handleUpdateCardFilter}
           onUpdateCardFrame={isMockup ? (id,frame)=>updateMockupCard(id,card=>({...card,frame:{...card.frame,...frame}})) : handleUpdateCardFrame}
@@ -647,7 +663,7 @@ export default function App() {
           {/* Vertical options stack on the right side of the screen */}
           {isMobileMenuOpen && (
             <div className="fixed bottom-6 right-6 flex flex-col items-end gap-3.5 z-50 animate-fade-in max-h-[calc(100dvh-48px)] overflow-y-auto">
-              {isMockup && <span className="bg-[#294d39] text-white border border-white px-3 py-1.5 text-xs font-bold">Editing {['Pocket','Left','Center','Right'][selectedMockupSlot]} photo</span>}
+              {isMockup && <span className="bg-[#294d39] text-white border border-white px-3 py-1.5 text-xs font-bold">Editing {(activeMockup.slots[selectedMockupSlot]?.label??'Photo')} photo</span>}
               {/* Category selection buttons */}
               {[
                 { id: 'presets', label: 'Retro Filters', icon: <Sparkles className="w-5 h-5 text-white" /> },
