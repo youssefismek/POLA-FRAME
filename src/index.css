@@ -229,13 +229,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* Birthday scene controls: separate from the photo editing tools. */
-.birthday-controls { width:100%; max-width:520px; display:flex; align-items:end; justify-content:center; gap:12px; flex-wrap:wrap; padding:10px 12px; background:#f3ead9; border:1px solid #c9c5b8; }
-.birthday-controls label { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; color:#294d39; }
-.birthday-controls select { font:inherit; background:#faf5e9; border:1px solid #294d39; border-radius:3px; padding:7px 9px; color:#171914; cursor:pointer; }
-.birthday-controls select:focus-visible { outline:2px solid #294d39; outline-offset:2px; }
-.birthday-controls .birthday-age select { min-width:64px; }
-.birthday-stage .mockup-preview { width:min(100%,610px,calc(max(300px,100dvh - 235px)*var(--scene-ratio,.8))); }
+.birthday-controls { width:100%; max-width:520px; display:grid; grid-template-columns:minmax(52px,.65fr) minmax(98px,1.15fr) minmax(125px,1.5fr); gap:8px 12px; padding:10px 12px; background:#f3ead9; border:1px solid #c9c5b8; }
+.birthday-controls label,.birthday-wall { display:flex; flex-direction:column; gap:5px; min-width:0; font-size:12px; font-weight:800; color:#294d39; }
+.birthday-controls select { width:100%; min-width:0; font:inherit; background:#faf5e9; border:1px solid #294d39; border-radius:3px; padding:7px 5px; color:#171914; cursor:pointer; }
+.birthday-controls select:focus-visible,.birthday-controls input:focus-visible { outline:2px solid #294d39; outline-offset:2px; }
+.birthday-wall-inputs { display:flex; gap:5px; min-width:0; align-items:stretch; }
+.birthday-wall-inputs input[type=color] { flex:0 0 31px; width:31px; min-width:0; height:32px; padding:2px; cursor:pointer; background:#faf5e9; border:1px solid #294d39; border-radius:3px; }
+.birthday-controls .birthday-blur { grid-column:1/-1; display:grid; grid-template-columns:auto minmax(60px,1fr) 24px; align-items:center; gap:8px; }
+.birthday-blur input { width:100%; min-width:0; accent-color:#294d39; cursor:pointer; }
+.birthday-blur output { text-align:right; font-variant-numeric:tabular-nums; }
+.birthday-stage .mockup-preview { width:min(100%,610px,calc(max(300px,100dvh - 270px)*var(--scene-ratio,.8))); }
 @media(max-width:1023px) {
-  .birthday-controls { max-width:480px; gap:9px; padding:8px; }
-  .birthday-stage .mockup-preview { width:min(100%,480px,calc(max(280px,100dvh - 370px)*var(--scene-ratio,.8))); }
+  .birthday-controls { max-width:480px; gap:8px; padding:8px; }
+  .birthday-stage .mockup-preview { width:min(100%,480px,calc(max(280px,100dvh - 405px)*var(--scene-ratio,.8))); }
+}
+@media(max-width:340px) {
+  .birthday-controls { grid-template-columns: minmax(70px,1fr) minmax(100px,1.4fr); }
+  .birthday-wall { grid-column:1/-1; }
 }

@@ -3,7 +3,7 @@ import { Upload, ImagePlus, Pencil, LayoutGrid, X } from 'lucide-react';
 import { MOCKUP_GROUPS } from '../data/photoMockups';
 import type { PolaroidCard } from '../types';
 import { pointInPolygon, type PhotoMockup } from '../utils/mockupRenderer';
-import { BIRTHDAY_MIN_AGE, BIRTHDAY_MAX_AGE, type BirthdaySettings, type BalloonColor } from '../utils/birthdayRenderer';
+import { BIRTHDAY_MIN_AGE, BIRTHDAY_MAX_AGE, BIRTHDAY_MAX_BLUR, BALLOON_COLORS, WALL_COLORS, type BirthdaySettings, type BalloonColor } from '../utils/birthdayRenderer';
 
 
 export type EditedPhoto = { card: PolaroidCard; label: string };
@@ -43,8 +43,19 @@ export function MockupWorkspace({template,templates,onSelectTemplate,birthdaySet
           {Array.from({length:BIRTHDAY_MAX_AGE-BIRTHDAY_MIN_AGE+1},(_,i)=>i+BIRTHDAY_MIN_AGE).map(age=><option key={age} value={age}>{age}</option>)}
         </select></label>
         <label className="birthday-material"><span>Balloon color</span><select aria-label="Balloon color" value={birthdaySettings.color} onChange={e=>onBirthdaySettings({...birthdaySettings,color:e.target.value as BalloonColor})}>
-          <option value="rose-gold">Rose gold</option><option value="gold">Gold</option><option value="silver">Silver</option>
+          {BALLOON_COLORS.map(color=><option key={color.value} value={color.value}>{color.label}</option>)}
         </select></label>
+        <div className="birthday-wall">
+          <label htmlFor="birthday-wall-select">Wall color</label>
+          <div className="birthday-wall-inputs">
+            <select id="birthday-wall-select" value={birthdaySettings.wallColor} onChange={e=>onBirthdaySettings({...birthdaySettings,wallColor:e.target.value})}>
+              {WALL_COLORS.map(color=><option key={color.value} value={color.value}>{color.label}</option>)}
+              {!WALL_COLORS.some(color=>color.value===birthdaySettings.wallColor)&&<option value={birthdaySettings.wallColor}>Custom</option>}
+            </select>
+            <input type="color" aria-label="Custom wall color" title="Choose a custom wall color" value={birthdaySettings.wallColor} onChange={e=>onBirthdaySettings({...birthdaySettings,wallColor:e.target.value})}/>
+          </div>
+        </div>
+        <label className="birthday-blur"><span>Backdrop blur</span><input type="range" aria-label="Backdrop blur" min={0} max={BIRTHDAY_MAX_BLUR} step={1} value={birthdaySettings.blur} onChange={e=>onBirthdaySettings({...birthdaySettings,blur:Number(e.target.value)})}/><output>{birthdaySettings.blur}</output></label>
       </div>}
       <div className="mockup-preview" style={{aspectRatio: template.width+'/'+template.height,'--scene-ratio':template.width/template.height} as CSSProperties}>
         {!canvas && <img src={template.preview} alt={template.name+" example"} />}
