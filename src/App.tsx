@@ -64,12 +64,12 @@ function sampleMockupCards(): PolaroidCardType[] {
 }
 
 export default function App() {
-  const [mode, setMode] = useState<'single' | 'collage'>(() => new URLSearchParams(window.location.search).get('mode') === 'collage' ? 'collage' : 'single');
+  const [mode, setMode] = useState<'single' | 'collage'>('single');
   const [singleCard, setSingleCard] = useState<PolaroidCardType | null>(null);
   const [collageCards, setCollageCards] = useState<PolaroidCardType[]>([]);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
-  const [isMockup, setIsMockup] = useState(()=>new URLSearchParams(window.location.search).get('mode')==='mockups');
+  const [isMockup, setIsMockup] = useState(()=>['mockups','collage'].includes(new URLSearchParams(window.location.search).get('mode')??''));
   const [mockupSlots, setMockupSlots] = useState<PolaroidCardType[]>(sampleMockupCards);
   const [selectedMockupSlot,setSelectedMockupSlot] = useState(0);
   const mockupVisited = useRef(isMockup);
@@ -90,6 +90,14 @@ export default function App() {
     }),100);
     return ()=>{canceled=true;window.clearTimeout(timer)};
   },[isMockup,mockupSlots,mockupRetry,mockupResult]);
+
+  useEffect(()=>{
+    const url=new URL(window.location.href);
+    if(url.searchParams.get('mode')==='collage'){
+      url.searchParams.set('mode','mockups');
+      window.history.replaceState(window.history.state,'',url);
+    }
+  },[]);
 
   // Mobile Floating Menu States
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -410,7 +418,7 @@ export default function App() {
       
       {/* App Header */}
       <Header
-        mode={isMockup ? 'mockups' : mode}
+        mode={isMockup ? 'mockups' : 'single'}
         setMode={(newMode) => {
           setIsMobileMenuOpen(false); setActiveMobileSection(null); setIsMobileAdjusting(false);
           if (newMode==='mockups') {
@@ -422,11 +430,7 @@ export default function App() {
             return;
           }
           setIsMockup(false);
-          setMode(newMode);
-          // Auto select if switching to collage
-          if (newMode === 'collage' && collageCards.length > 0) {
-            setSelectedCardId(collageCards[0].id);
-          }
+          setMode('single');
         }}
         onExport={handleExport}
         isExporting={isExporting}

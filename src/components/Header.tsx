@@ -1,9 +1,9 @@
 import React from 'react';
-import { Download, Layers, Image as ImageIcon, RefreshCcw, LayoutTemplate } from 'lucide-react';
+import { Download, Image as ImageIcon, RefreshCcw, LayoutTemplate } from 'lucide-react';
 
 interface HeaderProps {
-  mode: 'single' | 'collage' | 'mockups';
-  setMode: (mode: 'single' | 'collage' | 'mockups') => void;
+  mode: 'single' | 'mockups';
+  setMode: (mode: 'single' | 'mockups') => void;
   onExport: () => void;
   isExporting: boolean;
   onReset: () => void;
@@ -16,7 +16,6 @@ export const Header: React.FC<HeaderProps> = ({ mode, setMode, onExport, isExpor
     <a href="/" aria-label="Stilltape home" className="studio-brand"><b>still</b><span>tape</span></a>
     <div className="studio-modes" aria-label="Editing mode">
       <button type="button" aria-pressed={mode === 'single'} onClick={() => setMode('single')}><ImageIcon size={16} /> <span>Single photo</span></button>
-      <button type="button" aria-pressed={mode === 'collage'} onClick={() => setMode('collage')}><Layers size={16} /> <span>Collage</span></button>
       <button type="button" aria-pressed={mode === 'mockups'} onClick={() => setMode('mockups')}><LayoutTemplate size={16} /> <span>Mockups</span></button>
     </div>
     <div className="studio-actions">

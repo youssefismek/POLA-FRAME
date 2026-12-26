@@ -1,6 +1,6 @@
 # Stilltape
 
-Free web app that turns photos into retro instant prints: vintage film filters, paper frames, handwritten captions, collage boards and HD export. Everything runs in the browser, so photos never leave the user's device.
+Free web app that turns photos into retro instant prints: vintage film filters, paper frames, handwritten captions, realistic photo mockups and HD export. Everything runs in the browser, so photos never leave the user's device.
 
 ## Pages
 
@@ -8,6 +8,9 @@ Free web app that turns photos into retro instant prints: vintage film filters, 
 | --- | --- | --- |
 | `/` | `index.html` | Static landing page (plain HTML + CSS, no JavaScript) for search engines and Pinterest |
 | `/editor/` | `editor/index.html` → `src/` | The React photo editor |
+| `/editor/?mode=mockups` | `editor/index.html` → `src/` | Photographic mockup editor |
+
+The legacy collage implementation is retained internally for possible future templates. Old collage URLs open Mockups instead.
 
 ## Run locally
 
