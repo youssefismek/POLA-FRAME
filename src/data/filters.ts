@@ -204,6 +204,7 @@ export const FRAME_STYLES: { id: FrameStyle; name: string; bgClass: string; text
 
 export const MARKER_COLORS = [
   { id: '#1e293b', name: 'Charcoal Black', border: 'border-slate-800' },
+  { id: '#faf9f6', name: 'Ivory White', border: 'border-slate-400' },
   { id: '#1d4ed8', name: 'Felt Blue', border: 'border-blue-700' },
   { id: '#be123c', name: 'Ink Red', border: 'border-rose-700' },
   { id: '#d97706', name: 'Metallic Gold', border: 'border-amber-600' },

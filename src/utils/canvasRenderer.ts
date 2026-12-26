@@ -7,8 +7,12 @@ export function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = (err) => reject(new Error('Failed to load image: ' + err));
+    const timer = window.setTimeout(() => {
+      img.onload = null; img.onerror = null; img.src = '';
+      reject(new Error('Image loading timed out'));
+    }, 15000);
+    img.onload = () => { clearTimeout(timer); resolve(img); };
+    img.onerror = () => { clearTimeout(timer); reject(new Error('Failed to load image')); };
     img.src = url;
   });
 }
@@ -71,6 +75,7 @@ export async function renderPolaroidToCanvas(
     image1Gamma = 1.0, 
     image2Gamma = 1.0 
   } = card;
+  targetWidth = Math.max(1, Math.round(targetWidth));
   const { aspectRatio } = frame;
 
   // 1. Calculate dimensions of the Polaroid card
@@ -78,10 +83,10 @@ export async function renderPolaroidToCanvas(
   // - Top/Left/Right border: 5% of overall card width
   // - Bottom border: 22% of overall card width
   // Let's determine image width and height based on the selected aspect ratio
-  const borderSize = targetWidth * 0.055; // ~5.5% margin
+  const borderSize = Math.round(targetWidth * 0.055); // ~5.5% margin
   const topBorder = borderSize;
   const sideBorder = borderSize;
-  const bottomBorder = targetWidth * 0.22; // ~22% bottom margin
+  const bottomBorder = Math.round(targetWidth * 0.22); // ~22% bottom margin
 
   const imgWidth = targetWidth - sideBorder * 2;
   let imgHeight = imgWidth; // 1:1 by default
@@ -89,11 +94,12 @@ export async function renderPolaroidToCanvas(
   if (aspectRatio === '4:5') {
     imgHeight = imgWidth * 1.25;
   } else if (aspectRatio === '3:4') {
-    imgHeight = imgWidth * 1.33;
+    imgHeight = imgWidth * (4 / 3);
   } else if (aspectRatio === '16:9') {
     imgHeight = imgWidth * 0.5625;
   }
 
+  imgHeight = Math.round(imgHeight);
   const targetHeight = imgHeight + topBorder + bottomBorder;
 
   // 2. Setup Canvas
@@ -116,9 +122,9 @@ export async function renderPolaroidToCanvas(
   if (frame.style === 'vintage') frameColor = '#f4ebd0';
   else if (frame.style === 'cream') frameColor = '#fdfaf2';
   else if (frame.style === 'charcoal') frameColor = '#22252a';
-  else if (frame.style === 'kraft-paper') frameColor = '#c8a27c';
-  else if (frame.style === 'pastel-pink') frameColor = '#fbcfe8';
-  else if (frame.style === 'pastel-blue') frameColor = '#bae6fd';
+  else if (frame.style === 'kraft-paper') frameColor = '#d2b48c';
+  else if (frame.style === 'pastel-pink') frameColor = '#fce7f3';
+  else if (frame.style === 'pastel-blue') frameColor = '#e0f2fe';
 
   ctx.fillStyle = frameColor;
   ctx.fillRect(0, 0, targetWidth, targetHeight);
@@ -149,8 +155,7 @@ export async function renderPolaroidToCanvas(
       img1 = loadedImg1;
       img2 = loadedImg2;
     } catch (e) {
-      console.warn("Could not load double exposure second image, falling back to single image.", e);
-      img1 = await loadImage(imageUrl);
+      throw new Error("Could not load the second exposure image.");
     }
   } else {
     img1 = await loadImage(imageUrl);
@@ -169,7 +174,7 @@ export async function renderPolaroidToCanvas(
   if (filter.contrast !== 100) filters.push(`contrast(${filter.contrast}%)`);
   if (filter.saturation !== 100) filters.push(`saturate(${filter.saturation}%)`);
   if (filter.sepia > 0) filters.push(`sepia(${filter.sepia}%)`);
-  if (filter.blur > 0) filters.push(`blur(${filter.blur}px)`);
+  if (filter.blur > 0) filters.push(`blur(${filter.blur * targetWidth / 400}px)`);
   const filterString = filters.length > 0 ? filters.join(' ') : 'none';
 
   // Draw Photo 1
@@ -338,11 +343,11 @@ export async function renderPolaroidToCanvas(
     ctx.fillStyle = frame.markerColor;
     
     // Center of handwriting text area
-    const textX = targetWidth / 2;
+    const textX = frame.textAlignment === 'left' ? sideBorder : frame.textAlignment === 'right' ? targetWidth - sideBorder : targetWidth / 2;
     const textY = imgHeight + topBorder + (bottomBorder * 0.55);
 
     // Dynamic typography scaling based on frame size and custom value
-    const baseFontSize = (targetWidth / 400) * frame.fontSize; 
+    const baseFontSize = targetWidth * Math.min(frame.fontSize / 400, 0.85 / (Math.max(1, frame.caption.length) * 0.65));
     ctx.font = `normal ${baseFontSize}px "${frame.fontFamily}", cursive, sans-serif`;
     ctx.textAlign = frame.textAlignment;
     ctx.textBaseline = 'middle';
@@ -351,9 +356,9 @@ export async function renderPolaroidToCanvas(
     if (frame.textAngle !== 0) {
       ctx.translate(textX, textY);
       ctx.rotate((frame.textAngle * Math.PI) / 180);
-      ctx.fillText(frame.caption, 0, 0);
+      ctx.fillText(frame.caption, 0, 0, imgWidth);
     } else {
-      ctx.fillText(frame.caption, textX, textY);
+      ctx.fillText(frame.caption, textX, textY, imgWidth);
     }
     ctx.restore();
   }
@@ -373,7 +378,7 @@ export async function renderPolaroidToCanvas(
     ctx.font = `500 ${dateFontSize}px "${frame.dateFontFamily}", monospace`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(frame.dateText, dateX, dateY);
+    ctx.fillText(frame.dateText, dateX, dateY, imgWidth);
     ctx.restore();
   }
 
@@ -545,9 +550,7 @@ export async function renderCollageToCanvas(
       const sy = (bgImg.height - sh) / 2;
       ctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, canvasWidth, canvasHeight);
     } catch (e) {
-      console.error('Failed to load collage background image, using fallback color', e);
-      ctx.fillStyle = '#141517';
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      throw new Error('Could not load the collage background.');
     }
   }
 

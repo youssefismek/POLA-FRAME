@@ -60,7 +60,7 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
     if (filter.contrast !== 100) filters.push(`contrast(${filter.contrast}%)`);
     if (filter.saturation !== 100) filters.push(`saturate(${filter.saturation}%)`);
     if (filter.sepia > 0) filters.push(`sepia(${filter.sepia}%)`);
-    if (filter.blur > 0) filters.push(`blur(${filter.blur}px)`);
+    if (filter.blur > 0) filters.push(`blur(${filter.blur / 4}cqw)`);
 
     return filters.join(' ');
   };
@@ -144,7 +144,8 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
     };
 
     const handleTouchMove = (moveEvent: TouchEvent) => {
-      if (!dragStartRef.current) return;
+      if (!dragStartRef.current || !moveEvent.touches.length) return;
+      if (moveEvent.cancelable) moveEvent.preventDefault();
       const touchMove = moveEvent.touches[0];
       const deltaX = touchMove.clientX - dragStartRef.current.startX;
       const deltaY = touchMove.clientY - dragStartRef.current.startY;
@@ -162,10 +163,12 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
       dragStartRef.current = null;
       document.removeEventListener('touchmove', handleTouchMove);
       document.removeEventListener('touchend', handleTouchEnd);
+      document.removeEventListener('touchcancel', handleTouchEnd);
     };
 
     document.addEventListener('touchmove', handleTouchMove, { passive: false });
     document.addEventListener('touchend', handleTouchEnd);
+    document.addEventListener('touchcancel', handleTouchEnd);
   };
 
   // Temperature color blend overlays
@@ -190,14 +193,17 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
         top: `${card.y}%`,
         transform: `translate(-50%, -50%) rotate(${card.rotation}deg) scale(${card.scale})`,
         zIndex: card.zIndex,
-        width: '210px', // Perfect default responsive collage card size
+        width: '24%', // Match the export canvas relative to the board
         cursor: 'move',
+        touchAction: 'none',
+        containerType: 'inline-size',
         transition: dragStartRef.current ? 'none' : 'transform 0.1s ease-out, box-shadow 0.2s ease-out',
       };
     }
     return {
       width: '100%',
       maxWidth: '380px',
+      containerType: 'inline-size',
       margin: '0 auto',
     };
   };
@@ -211,11 +217,12 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
       onTouchStart={handleTouchStart}
       className={`
         ${framePreset.bgClass}
-        p-4 pb-14 rounded-none relative select-none overflow-hidden
-        ${isSelected && isCollageMode ? 'border-[3px] border-[#a93b26] shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] scale-[1.04] z-50' : 'border-[2px] border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,0.65)]'}
-        ${isCollageMode ? 'hover:scale-[1.02] cursor-move transition-transform' : ''}
+        print-card rounded-none relative select-none overflow-hidden
+        ${isSelected && isCollageMode ? 'outline outline-2 outline-[#a93b26] shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]' : 'shadow-[3px_3px_0px_0px_rgba(0,0,0,0.45)]'}
+        ${isCollageMode ? 'cursor-move transition-transform' : ''}
       `}
     >
+      <div className="print-card-content">
       {doubleExposureEnabled && (
         <svg style={{ position: 'absolute', width: 0, height: 0, pointerEvents: 'none' }}>
           <defs>
@@ -318,12 +325,12 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
       {frame.caption.trim() && (
         <div
           className={`
-            absolute bottom-5 left-4 right-4 text-center select-none pointer-events-none
+            print-caption absolute text-center select-none pointer-events-none
             ${framePreset.textClass}
           `}
           style={{
             fontFamily: `"${frame.fontFamily}", cursive, sans-serif`,
-            fontSize: `${frame.fontSize * 0.85}px`,
+            fontSize: `${Math.min(frame.fontSize / 4, 85 / (Math.max(1, frame.caption.length) * 0.65))}cqw`,
             color: frame.markerColor,
             transform: `rotate(${frame.textAngle}deg)`,
             textAlign: frame.textAlignment,
@@ -338,7 +345,7 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
       {frame.showDate && frame.dateText.trim() && (
         <div
           className={`
-            absolute bottom-2 right-4 text-[9px] select-none pointer-events-none font-medium tracking-tight
+            print-date absolute select-none pointer-events-none font-medium tracking-tight
             ${frame.style === 'charcoal' ? 'text-white/40' : 'text-black/45'}
           `}
           style={{
@@ -356,6 +363,7 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
           background: `radial-gradient(circle, rgba(0,0,0,0) 30%, rgba(120,60,0,1) 100%)`
         }}
       />
+      </div>
     </div>
   );
 };

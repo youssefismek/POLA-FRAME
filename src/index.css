@@ -87,3 +87,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #workspace-container .upload-card { border-radius:2px; border:2px dashed #869b7e; background:#faf5e9; box-shadow:3px 3px 0 #294d391f; }
 #workspace-container .upload-card h3 { font-family:var(--font-sans); font-weight:800; letter-spacing:-1px; }
 .filter-preview { border-radius:2px; }
+
+/* The physical print proportions must be identical on the board and in PNG exports. */
+.print-card-content { position:relative; padding:5.5% 5.5% 22%; }
+.print-caption { left:5.5%; right:5.5%; bottom:9.9cqw; line-height:1.12; white-space:nowrap; overflow:hidden; transform-origin:center; }
+.print-caption { translate:0 50%; }
+.print-date { right:6.1%; bottom:1.25cqw; max-width:88%; overflow:hidden; white-space:nowrap; font-size:1.6cqw; line-height:1; }

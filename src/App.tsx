@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { 
   FilterSettings, 
   FrameSettings, 
@@ -14,8 +14,12 @@ import { MOCKUP_PRESETS } from './data/mockups';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { Workspace } from './components/Workspace';
-import { renderPolaroidToCanvas, renderCollageToCanvas } from './utils/canvasRenderer';
+import { renderPolaroidToCanvas, renderCollageToCanvas, loadImage } from './utils/canvasRenderer';
+import { loadLocalImage, reportImageError } from './utils/localImage';
 import { Camera, Image as ImageIcon, Sparkles, Upload, Sliders, Compass, Type, Layout, X } from 'lucide-react';
+
+let cardCounter = 0;
+const nextCardId = () => `card-${Date.now()}-${++cardCounter}`;
 
 // Pre-formated date helper
 function getFormattedCurrentDate() {
@@ -24,26 +28,26 @@ function getFormattedCurrentDate() {
   return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
 
-// Aesthetic Unsplash sample images
+// Local sample images
 const SAMPLE_PHOTOS = [
   {
     name: 'Summer Friends',
-    url: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=80',
+    url: '/samples/photo-0.webp',
     caption: 'Friends Forever 🌸',
   },
   {
     name: 'Golden Retro',
-    url: 'https://images.unsplash.com/photo-1554080353-a576cf803bda?auto=format&fit=crop&w=1000&q=80',
+    url: '/samples/photo-1.webp',
     caption: 'Analog Captured 📸',
   },
   {
     name: 'Sunset Coast',
-    url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
+    url: '/samples/photo-2.webp',
     caption: 'Chasing Sunsets 🌅',
   },
   {
     name: 'Cozy Cafe',
-    url: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1000&q=80',
+    url: '/samples/photo-3.webp',
     caption: 'Warm Coffee Days ☕',
   }
 ];
@@ -74,109 +78,65 @@ export default function App() {
     ? (singleCard ? [singleCard] : []) 
     : collageCards;
 
-  // Sync active selected ID in single mode
+  // Keep selection valid when switching modes or removing a card.
   useEffect(() => {
-    if (mode === 'single' && singleCard) {
-      setSelectedCardId(singleCard.id);
-    } else if (mode === 'collage') {
-      if (collageCards.length > 0 && !selectedCardId) {
-        setSelectedCardId(collageCards[0].id);
-      } else if (collageCards.length === 0) {
-        setSelectedCardId(null);
-      }
-    }
+    const next = mode === 'single' ? singleCard?.id ?? null
+      : collageCards.some(card => card.id === selectedCardId) ? selectedCardId : collageCards[0]?.id ?? null;
+    if (next !== selectedCardId) setSelectedCardId(next);
   }, [mode, singleCard, collageCards, selectedCardId]);
 
-  // Load image dimensions and build polaroid card helper
-  const createPolaroidCard = (id: string, imageUrl: string, captionText?: string): Promise<PolaroidCardType> => {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        resolve({
-          id,
-          imageUrl,
-          originalWidth: img.width,
-          originalHeight: img.height,
-          filter: { ...DEFAULT_FILTER_SETTINGS },
-          frame: { 
-            ...DEFAULT_FRAME_SETTINGS, 
-            caption: captionText || DEFAULT_FRAME_SETTINGS.caption,
-            dateText: getFormattedCurrentDate() 
-          },
-          x: 50,
-          y: 50,
-          rotation: -4 + Math.random() * 8, // slight natural rot
-          scale: 1,
-          zIndex: 1,
-        });
-      };
-      // Fallback if image fails to get dimensions
-      img.onerror = () => {
-        resolve({
-          id,
-          imageUrl,
-          originalWidth: 800,
-          originalHeight: 800,
-          filter: { ...DEFAULT_FILTER_SETTINGS },
-          frame: { 
-            ...DEFAULT_FRAME_SETTINGS, 
-            caption: captionText || DEFAULT_FRAME_SETTINGS.caption,
-            dateText: getFormattedCurrentDate() 
-          },
-          x: 50,
-          y: 50,
-          rotation: -4 + Math.random() * 8,
-          scale: 1,
-          zIndex: 1,
-        });
-      };
-      img.src = imageUrl;
-    });
+  // Release replaced/deleted uploads, but keep URLs alive until an export finishes.
+  const previousUrls = useRef(new Set<string>());
+  useEffect(() => {
+    if (isExporting) return;
+    const current = new Set<string>();
+    for (const card of [singleCard, ...collageCards]) {
+      for (const url of [card?.imageUrl, card?.imageUrl2]) {
+        if (url?.startsWith('blob:')) current.add(url);
+      }
+    }
+    if (collageSettings.backgroundImageUrl?.startsWith('blob:')) current.add(collageSettings.backgroundImageUrl);
+    for (const url of previousUrls.current) if (!current.has(url)) URL.revokeObjectURL(url);
+    previousUrls.current = current;
+  }, [singleCard, collageCards, collageSettings.backgroundImageUrl, isExporting]);
+
+  const makeCard = (id: string, imageUrl: string, width: number, height: number, captionText?: string): PolaroidCardType => ({
+    id, imageUrl, originalWidth: width, originalHeight: height,
+    filter: { ...DEFAULT_FILTER_SETTINGS },
+    frame: { ...DEFAULT_FRAME_SETTINGS, caption: captionText ?? DEFAULT_FRAME_SETTINGS.caption, dateText: getFormattedCurrentDate() },
+    x: 50, y: 50, rotation: -4 + Math.random() * 8, scale: 1, zIndex: 1,
+  });
+
+  const addCollageCard = (card: PolaroidCardType) => {
+    card.x = 25 + Math.random() * 50;
+    card.y = 25 + Math.random() * 50;
+    setCollageCards(prev => [...prev, { ...card, zIndex: Math.max(0, ...prev.map(c => c.zIndex)) + 1 }]);
+    setSelectedCardId(card.id);
   };
 
-  // 1. Upload Actions
   const handleUploadSingleImage = async (file: File) => {
-    const objectUrl = URL.createObjectURL(file);
-    const card = await createPolaroidCard('single-polaroid', objectUrl);
-    setSingleCard(card);
+    try {
+      const { url, width, height } = await loadLocalImage(file);
+      setSingleCard(previous => previous
+        ? { ...previous, imageUrl: url, originalWidth: width, originalHeight: height }
+        : makeCard('single-polaroid', url, width, height));
+    } catch (error) { reportImageError(error); }
   };
 
   const handleAddCollageCard = async (file: File) => {
-    const objectUrl = URL.createObjectURL(file);
-    const newId = `card-${Date.now()}`;
-    const card = await createPolaroidCard(newId, objectUrl);
-    
-    // Spread cards randomly around the center of the canvas board
-    card.x = 25 + Math.random() * 50;
-    card.y = 25 + Math.random() * 50;
-    
-    // Set layer stack height
-    const maxZ = collageCards.reduce((max, c) => Math.max(max, c.zIndex), 0);
-    card.zIndex = maxZ + 1;
-
-    setCollageCards(prev => [...prev, card]);
-    setSelectedCardId(newId);
+    try {
+      const { url, width, height } = await loadLocalImage(file);
+      addCollageCard(makeCard(nextCardId(), url, width, height));
+    } catch (error) { reportImageError(error); }
   };
 
-  // 2. Sample Image instant loading helper
   const handleLoadSample = async (sampleIndex: number) => {
     const sample = SAMPLE_PHOTOS[sampleIndex];
-    if (mode === 'single') {
-      const card = await createPolaroidCard('single-polaroid', sample.url, sample.caption);
-      setSingleCard(card);
-    } else {
-      const newId = `sample-${Date.now()}`;
-      const card = await createPolaroidCard(newId, sample.url, sample.caption);
-      
-      // Scatter on board
-      card.x = 30 + Math.random() * 40;
-      card.y = 30 + Math.random() * 40;
-      const maxZ = collageCards.reduce((max, c) => Math.max(max, c.zIndex), 0);
-      card.zIndex = maxZ + 1;
-
-      setCollageCards(prev => [...prev, card]);
-      setSelectedCardId(newId);
-    }
+    try {
+      const img = await loadImage(sample.url);
+      const card = makeCard(mode === 'single' ? 'single-polaroid' : nextCardId(), sample.url, img.naturalWidth, img.naturalHeight, sample.caption);
+      if (mode === 'single') setSingleCard(card); else addCollageCard(card);
+    } catch { reportImageError(new Error('The sample could not load. Try uploading a photo instead.')); }
   };
 
   // 3. Card Modification Triggers
@@ -184,13 +144,14 @@ export default function App() {
     const mockup = MOCKUP_PRESETS.find(m => m.id === presetId);
     if (!mockup) return;
 
-    setMode('collage');
+    if (collageCards.length && !confirm('Replace the current collage with this template?')) return;
     setIsExporting(true);
 
     try {
       const loadedCards = await Promise.all(
         mockup.cards.map(async (cardTemplate, index) => {
-          const cardId = `mock-card-${Date.now()}-${index}`;
+          const cardId = nextCardId();
+          const image = await loadImage(cardTemplate.defaultImageUrl);
           
           const filterSettings = {
             ...DEFAULT_FILTER_SETTINGS,
@@ -200,8 +161,8 @@ export default function App() {
           return {
             id: cardId,
             imageUrl: cardTemplate.defaultImageUrl,
-            originalWidth: 800,
-            originalHeight: 800,
+            originalWidth: image.naturalWidth,
+            originalHeight: image.naturalHeight,
             filter: filterSettings,
             frame: {
               ...DEFAULT_FRAME_SETTINGS,
@@ -218,6 +179,8 @@ export default function App() {
         })
       );
 
+      if (mockup.backgroundImageUrl) await loadImage(mockup.backgroundImageUrl);
+      setMode('collage');
       setCollageCards(loadedCards);
       setCollageSettings({
         backgroundType: mockup.backgroundType,
@@ -233,32 +196,19 @@ export default function App() {
       }
     } catch (err) {
       console.error('Failed to load mockup templates:', err);
+      reportImageError(new Error('The collage template could not load. Your existing work has not been changed.'));
     } finally {
       setIsExporting(false);
     }
   };
 
   const handleReplaceCardImage = async (id: string, file: File) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      if (mode === 'single' && singleCard) {
-        setSingleCard({
-          ...singleCard,
-          imageUrl: objectUrl,
-          originalWidth: img.width,
-          originalHeight: img.height,
-        });
-      } else {
-        setCollageCards(prev => prev.map(c => c.id === id ? {
-          ...c,
-          imageUrl: objectUrl,
-          originalWidth: img.width,
-          originalHeight: img.height,
-        } : c));
-      }
-    };
-    img.src = objectUrl;
+    try {
+      const { url, width, height } = await loadLocalImage(file);
+      const update = { imageUrl: url, originalWidth: width, originalHeight: height };
+      if (id === 'single-polaroid') setSingleCard(prev => prev ? { ...prev, ...update } : prev);
+      else setCollageCards(prev => prev.map(c => c.id === id ? { ...c, ...update } : c));
+    } catch (error) { reportImageError(error); }
   };
 
   const handleUpdateCardFilter = (id: string, filterUpdate: Partial<FilterSettings>) => {
@@ -313,48 +263,15 @@ export default function App() {
   };
 
   const handleUpdateCardLayers = (id: string, action: 'front' | 'back' | 'up' | 'down') => {
-    if (collageCards.length <= 1) return;
-
     setCollageCards(prev => {
-      // Find card
-      const targetCard = prev.find(c => c.id === id);
-      if (!targetCard) return prev;
-
-      let newCards = [...prev];
-      // Normalize existing z-indexes first to be contiguous 1..N
-      newCards.sort((a, b) => a.zIndex - b.zIndex);
-      newCards.forEach((c, idx) => {
-        c.zIndex = idx + 1;
-      });
-
-      const currentIndex = newCards.findIndex(c => c.id === id);
-
-      if (action === 'front') {
-        const maxZ = newCards.length;
-        newCards.forEach(c => {
-          if (c.zIndex > targetCard.zIndex) c.zIndex -= 1;
-        });
-        targetCard.zIndex = maxZ;
-      } else if (action === 'back') {
-        newCards.forEach(c => {
-          if (c.zIndex < targetCard.zIndex) c.zIndex += 1;
-        });
-        targetCard.zIndex = 1;
-      } else if (action === 'up' && currentIndex < newCards.length - 1) {
-        // Swap with the one above it
-        const nextCard = newCards[currentIndex + 1];
-        const tempZ = targetCard.zIndex;
-        targetCard.zIndex = nextCard.zIndex;
-        nextCard.zIndex = tempZ;
-      } else if (action === 'down' && currentIndex > 0) {
-        // Swap with the one below it
-        const prevCard = newCards[currentIndex - 1];
-        const tempZ = targetCard.zIndex;
-        targetCard.zIndex = prevCard.zIndex;
-        prevCard.zIndex = tempZ;
-      }
-
-      return newCards;
+      const sorted = [...prev].sort((a, b) => a.zIndex - b.zIndex);
+      const index = sorted.findIndex(c => c.id === id);
+      if (index < 0) return prev;
+      const destination = action === 'front' ? sorted.length - 1 : action === 'back' ? 0
+        : Math.max(0, Math.min(sorted.length - 1, index + (action === 'up' ? 1 : -1)));
+      const [card] = sorted.splice(index, 1);
+      sorted.splice(destination, 0, card);
+      return sorted.map((c, i) => ({ ...c, zIndex: i + 1 }));
     });
   };
 
@@ -372,6 +289,7 @@ export default function App() {
 
   // 4. Board Reset action
   const handleReset = () => {
+    if (!confirm('Clear the current work? This cannot be undone.')) return;
     if (mode === 'single') {
       setSingleCard(null);
     } else {
@@ -382,7 +300,7 @@ export default function App() {
 
   // 5. HD Canvas Download Export action
   const handleExport = async () => {
-    if (activeCards.length === 0) return;
+    if (activeCards.length === 0 || isExporting) return;
     setIsExporting(true);
 
     try {

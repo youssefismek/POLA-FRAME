@@ -15,6 +15,7 @@ import {
   MARKER_COLORS, 
   COLLAGE_BACKGROUNDS 
 } from '../data/filters';
+import { loadLocalImage, reportImageError } from '../utils/localImage';
 import { MOCKUP_PRESETS } from '../data/mockups';
 import { 
   Sliders, 
@@ -130,15 +131,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   // Custom Background file upload helper
-  const handleBackgroundUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      const url = URL.createObjectURL(file);
-      onUpdateCollageSettings({
-        backgroundType: 'image',
-        backgroundImageUrl: url,
-      });
-    }
+  const handleBackgroundUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const { url } = await loadLocalImage(file);
+      onUpdateCollageSettings({ backgroundType: 'image', backgroundImageUrl: url });
+    } catch (error) { reportImageError(error); }
+  };
+
+  const handleSecondPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !selectedCard || !onUpdateCardDoubleExposure) return;
+    try {
+      const { url } = await loadLocalImage(file);
+      onUpdateCardDoubleExposure(selectedCard.id, { imageUrl2: url });
+    } catch (error) { reportImageError(error); }
   };
 
   // Guard: No selected card in sidebar if cards are empty
@@ -152,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       case 'doubleExposure': return 'Double Exposure';
       case 'filters': return 'Fine-Tune Photo';
       case 'frame': return 'Frame & Paper Style';
-      case 'caption': return 'Captiontion';
+      case 'caption': return 'Caption';
       case 'collage': return 'Tabletop Background';
       default: return 'Settings';
     }
@@ -329,15 +339,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <input
                       type="file"
                       id="double-exposure-file-input-mobile"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       className="hidden"
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files.length > 0 && onUpdateCardDoubleExposure && selectedCard) {
-                          const file = e.target.files[0];
-                          const url = URL.createObjectURL(file);
-                          onUpdateCardDoubleExposure(selectedCard.id, { imageUrl2: url });
-                        }
-                      }}
+                      onChange={handleSecondPhotoUpload}
                     />
                   </div>
 
@@ -438,7 +442,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     return (
                       <button
                         key={style.id}
-                        onClick={() => updateFrame({ style: style.id })}
+                        onClick={() => updateFrame({ style: style.id, ...(style.id === 'charcoal' && selectedCard?.frame.markerColor === '#1e293b' ? { markerColor: '#faf9f6' } : style.id !== 'charcoal' && selectedCard?.frame.style === 'charcoal' && selectedCard.frame.markerColor === '#faf9f6' ? { markerColor: '#1e293b' } : {}) })}
                         className={`
                           p-2 text-left text-[11px] font-semibold flex items-center gap-1.5 border-2 border-black cursor-pointer
                           ${isSelected ? 'bg-black text-white' : 'bg-white text-black'}
@@ -513,6 +517,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <label className="text-[11px] font-bold text-slate-700 block">Caption Text</label>
                 <textarea
                   value={selectedCard?.frame.caption || ''}
+                  maxLength={35}
                   onChange={(e) => updateFrame({ caption: e.target.value })}
                   placeholder="Type captions with marker pen..."
                   rows={2}
@@ -660,10 +665,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span>Replace Photo</span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => {
                     if (e.target.files && e.target.files.length > 0) {
                       onReplaceCardImage(selectedCard.id, e.target.files[0]);
+                      e.target.value = "";
                     }
                   }}
                   className="hidden"
@@ -863,17 +869,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <input
                         type="file"
                         id="double-exposure-file-input"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         className="hidden"
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files.length > 0 && onUpdateCardDoubleExposure && selectedCard) {
-                            const file = e.target.files[0];
-                            const url = URL.createObjectURL(file);
-                            onUpdateCardDoubleExposure(selectedCard.id, {
-                              imageUrl2: url
-                            });
-                          }
-                        }}
+                        onChange={handleSecondPhotoUpload}
                       />
                     </div>
 
@@ -1137,7 +1135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       return (
                         <button
                           key={style.id}
-                          onClick={() => updateFrame({ style: style.id })}
+                          onClick={() => updateFrame({ style: style.id, ...(style.id === 'charcoal' && selectedCard?.frame.markerColor === '#1e293b' ? { markerColor: '#faf9f6' } : style.id !== 'charcoal' && selectedCard?.frame.style === 'charcoal' && selectedCard.frame.markerColor === '#faf9f6' ? { markerColor: '#1e293b' } : {}) })}
                           className={`
                             px-3 py-2 rounded-lg text-left text-xs font-semibold flex items-center gap-2 border transition-all cursor-pointer
                             ${isSelected 
@@ -1237,7 +1235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             >
               <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
                 <Type className="w-4 h-4 text-black" />
-                Captiontion
+                Caption
               </span>
               {openSections.caption ? <ChevronUp className="w-4 h-4 text-black" /> : <ChevronDown className="w-4 h-4 text-black" />}
             </button>
@@ -1349,6 +1347,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           type="text"
                           value={selectedCard?.frame.dateText}
                           placeholder="DATE"
+                          maxLength={24}
                           onChange={(e) => updateFrame({ dateText: e.target.value.toUpperCase() })}
                           className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-black focus:outline-none rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-900 shadow-xs"
                         />
@@ -1472,7 +1471,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       </span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         onChange={handleBackgroundUpload}
                         className="hidden"
                       />

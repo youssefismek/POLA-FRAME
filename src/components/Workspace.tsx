@@ -55,13 +55,11 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       const file = e.dataTransfer.files[0];
-      if (file.type.startsWith('image/')) {
         if (mode === 'single') {
           onUploadSingleImage(file);
         } else {
           onAddCard(file);
         }
-      }
     }
   };
 
@@ -127,7 +125,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
   return (
     <div 
       id="workspace-container"
-      className="flex-1 flex flex-col items-center justify-center p-3 md:p-6 bg-[#e0e5d9] retro-grid relative overflow-y-auto min-h-0"
+      className="flex-1 flex flex-col items-center p-3 md:p-6 bg-[#e0e5d9] retro-grid relative overflow-y-auto min-h-0"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -137,7 +135,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
         type="file"
         ref={fileInputRef}
         onChange={handleFileChange}
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         className="hidden"
       />
 
@@ -152,7 +150,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 
       {mode === 'single' ? (
         /* ================= SINGLE POLAROID MODE ================= */
-        <div className="w-full max-w-2xl flex flex-col items-center justify-center py-6">
+        <div className="w-full max-w-2xl flex flex-col items-center justify-center py-6 my-auto shrink-0">
           {cards.length === 0 ? (
             /* Upload Placeholder - 90s brutalist retro */
             <button
@@ -173,7 +171,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
           ) : (
             /* Active Polaroid Render */
             <div className="w-full flex flex-col items-center gap-6">
-              <div className="relative p-4">
+              <div className="relative w-full max-w-[412px] p-4">
                 <PolaroidCard card={selectedCard} isSelected={true} />
               </div>
               <button onClick={triggerFileInput} className="replace-photo-button">
@@ -185,7 +183,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
         </div>
       ) : (
         /* ================= COLLAGE PACK MODE ================= */
-        <div className="w-full max-w-5xl flex flex-col gap-4">
+        <div className="w-full max-w-5xl flex flex-col gap-4 my-auto shrink-0">
           
           {/* Collage Toolbar - Grey 90s system control bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 bg-[#efede5] border-3 border-black p-3 md:p-4 rounded-none shadow-md">
@@ -225,10 +223,11 @@ export const Workspace: React.FC<WorkspaceProps> = ({
                     <input
                       type="file"
                       ref={replaceFileInputRef}
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={(e) => {
                         if (e.target.files && e.target.files.length > 0) {
                           onReplaceCardImage(selectedCardId, e.target.files[0]);
+                          e.target.value = "";
                         }
                       }}
                       className="hidden"
@@ -320,7 +319,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
             <div 
               id="collage-board"
               ref={boardRef}
-              style={getCollageBgStyle()}
+              style={{ ...getCollageBgStyle(), containerType: 'inline-size' }}
               className={`
                 w-full rounded-none relative shadow-xl border-3 border-black overflow-hidden select-none transition-all duration-300 brutal-shadow
                 ${getBoardAspectRatioClass()}
@@ -328,7 +327,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
               `}
             >
               {/* Texture mesh filter if concrete/cork */}
-              {collageSettings.backgroundTexture === 'concrete' && (
+              {collageSettings.backgroundType === 'texture' && collageSettings.backgroundTexture === 'concrete' && (
                 <div className="absolute inset-0 pointer-events-none opacity-20 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
               )}
 
@@ -346,14 +345,14 @@ export const Workspace: React.FC<WorkspaceProps> = ({
                         top: `${activeMockup.textOverlay.y}%`,
                         transform: `translate(-50%, -50%) rotate(${activeMockup.textOverlay.rotation || 0}deg)`,
                         fontFamily: activeMockup.textOverlay.fontFamily,
-                        fontSize: `calc(${activeMockup.textOverlay.fontSize}px * 0.45 + 1vw)`,
+                        fontSize: `${activeMockup.textOverlay.fontSize / 10}cqw`,
                         color: activeMockup.textOverlay.color,
                         textAlign: activeMockup.textOverlay.align as any,
                         fontWeight: 'bold',
                         lineHeight: 1.15,
                         whiteSpace: 'pre-line',
                         pointerEvents: 'none',
-                        zIndex: 2,
+                        zIndex: 0,
                       }}
                     >
                       {activeMockup.textOverlay.text}
