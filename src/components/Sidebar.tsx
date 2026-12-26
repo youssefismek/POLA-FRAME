@@ -201,13 +201,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     return (
       <div 
-        className={`fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100vw-24px)] max-w-[390px] bg-[#efede5] border-[3px] border-black p-1 rounded-none shadow-md z-40 transition-all duration-150 ${
+        className={`lg:hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100vw-24px)] max-w-[390px] bg-[#efede5] border-[3px] border-black p-1 rounded-none shadow-md z-40 transition-all duration-150 ${
           isAdjusting ? 'opacity-20' : 'opacity-[0.98]'
         }`}
         onMouseDown={handleStartDrag}
         onTouchStart={handleStartDrag}
         onMouseUp={handleEndDrag}
         onTouchEnd={handleEndDrag}
+        onTouchCancel={handleEndDrag}
         onMouseLeave={handleEndDrag}
       >
         {/* Title bar - 90s system style */}
@@ -217,7 +218,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button 
                 onClick={onBackToMenu}
                 className="bg-[#efede5] text-black border border-black hover:bg-[#ead3a0] font-pixel text-[9px] px-1.5 py-0.5 cursor-pointer leading-none font-black mr-2 flex items-center gap-0.5"
-                title="Back to Controls"
+                title="Back to Controls" aria-label="Back to Controls"
               >
                 ◀
               </button>
@@ -229,11 +230,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <button 
             onClick={onCloseMobileSection}
+            aria-label="Close editing panel"
             className="bg-[#efede5] text-black border border-black hover:bg-red-500 hover:text-white font-pixel text-[11px] px-1.5 py-0.5 cursor-pointer leading-none font-black"
           >
             X
           </button>
         </div>
+
+        {mockupSlotName && <div className="px-2 pt-1.5 text-[10px] text-[#294d39] font-bold">Editing {mockupSlotName} photo</div>}
 
         {/* Content body */}
         <div className="p-2.5 max-h-[45dvh] overflow-y-auto bg-[#f3ead9] border border-white/40 mt-1 space-y-4">
@@ -377,6 +381,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         className="w-full h-1 bg-slate-300 cursor-pointer accent-black"
                       />
                     </div>
+                    {mockupSlotName && (['image1Gamma','image2Gamma'] as const).map((key,i)=><div key={key} className="space-y-0.5">
+                      <div className="flex justify-between text-[11px]"><span className="text-slate-600 font-medium">{i===0?'Base':'Overlay'} Gamma</span><span className="font-bold">{(selectedCard[key]??1).toFixed(1)}x</span></div>
+                      <input aria-label={i===0?'Base gamma':'Overlay gamma'} type="range" min="0.1" max="3" step="0.1" value={selectedCard[key]??1} onChange={e=>onUpdateCardDoubleExposure?.(selectedCard.id,{[key]:Number(e.target.value)})} className="w-full h-1 bg-slate-300 accent-black"/>
+                    </div>)}
                   </div>
                 </div>
               )}
@@ -432,6 +440,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <option value="side-flare">Intense Corner Flare</option>
                 </select>
               </div>
+              {mockupSlotName && selectedCard && selectedCard.filter.lightLeak!=='none' && <div className="space-y-1">
+                <div className="flex justify-between text-[11px]"><span className="text-slate-700 font-semibold">Leak intensity</span><span>{selectedCard.filter.lightLeakIntensity}%</span></div>
+                <input aria-label="Light leak intensity" type="range" min="10" max="100" value={selectedCard.filter.lightLeakIntensity} onChange={e=>updateFilter({lightLeakIntensity:Number(e.target.value)})} className="w-full accent-black h-1.5"/>
+              </div>}
             </div>
           )}
 
@@ -461,7 +473,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               {/* Aspect Ratio in Mobile */}
-              <div className="space-y-1.5 pt-2 border-t border-black/10">
+              {mockupSlotName ? <p className="text-xs text-slate-500">The photo shape is fixed by this photographed template.</p> : <div className="space-y-1.5 pt-2 border-t border-black/10">
                 <label className="text-[11px] font-bold text-slate-700 block">Photo Aspect Ratio</label>
                 <div className="grid grid-cols-4 gap-1.5">
                   {(['1:1', '4:5', '3:4', '16:9'] as PolaroidAspectRatio[]).map((ratio) => {
@@ -480,7 +492,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     );
                   })}
                 </div>
-              </div>
+              </div>}
 
               {/* Layout Rotation and Scale */}
               {mode === 'collage' && selectedCard && (
@@ -516,6 +528,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {activeMobileSection === 'caption' && hasSelectedCard && (
             <div className="space-y-3.5 p-0.5">
+              {mockupCaptionHidden && <p className="text-xs text-slate-500">The denim pocket hides the caption and date on this print.</p>}
               {/* Text Area */}
               <div className="space-y-1.5">
                 <label className="text-[11px] font-bold text-slate-700 block">Caption Text</label>
@@ -574,12 +587,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="font-mono text-slate-700 font-bold">{selectedCard?.frame.fontSize || 16}px</span>
                 </div>
                 <input
-                  type="range" min="10" max="32"
+                  type="range" min={mockupSlotName ? 18 : 10} max={mockupSlotName ? 48 : 32}
                   value={selectedCard?.frame.fontSize || 16}
                   onChange={(e) => updateFrame({ fontSize: parseInt(e.target.value) })}
                   className="w-full accent-black h-1 bg-slate-300 cursor-pointer"
                 />
               </div>
+              {mockupSlotName && selectedCard && <>
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px]"><span className="font-semibold text-slate-600">Ink slant</span><span>{selectedCard.frame.textAngle}°</span></div>
+                  <input aria-label="Ink slant" type="range" min="-10" max="10" step="0.5" value={selectedCard.frame.textAngle} onChange={e=>updateFrame({textAngle:Number(e.target.value)})} className="w-full accent-black h-1.5"/>
+                </div>
+                <label className="flex items-center justify-between text-xs font-semibold">Show date<input type="checkbox" checked={selectedCard.frame.showDate} onChange={e=>updateFrame({showDate:e.target.checked})} className="accent-black"/></label>
+                {selectedCard.frame.showDate && <input aria-label="Date stamp" value={selectedCard.frame.dateText} maxLength={30} onChange={e=>updateFrame({dateText:e.target.value})} className="w-full border-2 border-black bg-white p-2 text-xs"/>}
+              </>}
             </div>
           )}
 

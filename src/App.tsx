@@ -412,7 +412,7 @@ export default function App() {
       <Header
         mode={isMockup ? 'mockups' : mode}
         setMode={(newMode) => {
-          setIsMobileMenuOpen(false); setActiveMobileSection(null);
+          setIsMobileMenuOpen(false); setActiveMobileSection(null); setIsMobileAdjusting(false);
           if (newMode==='mockups') {
             if(!mockupVisited.current) {
               fillMockup(activeCards);
@@ -579,17 +579,21 @@ export default function App() {
         </div>
       </div>
 
-      {/* Floating settings panel for mobile view */}
-      {activeCards.length > 0 && (
+      </>}
+
+      {/* Floating settings panel for mobile view (all editor modes) */}
+      {(isMockup || activeCards.length > 0) && (
         <Sidebar
-          mode={mode}
-          cards={activeCards}
-          selectedCardId={selectedCardId}
+          mode={isMockup ? 'single' : mode}
+          cards={isMockup ? mockupSlots : activeCards}
+          selectedCardId={isMockup ? mockupSlots[selectedMockupSlot]?.id ?? null : selectedCardId}
+          mockupSlotName={isMockup ? ['Pocket','Left','Center','Right'][selectedMockupSlot] : undefined}
+          mockupCaptionHidden={isMockup && selectedMockupSlot===0}
           collageSettings={collageSettings}
-          onUpdateCardFilter={handleUpdateCardFilter}
-          onUpdateCardFrame={handleUpdateCardFrame}
+          onUpdateCardFilter={isMockup ? (id,filter)=>updateMockupCard(id,card=>({...card,filter:{...card.filter,...filter}})) : handleUpdateCardFilter}
+          onUpdateCardFrame={isMockup ? (id,frame)=>updateMockupCard(id,card=>({...card,frame:{...card.frame,...frame}})) : handleUpdateCardFrame}
           onUpdateCardLayout={handleUpdateCardLayout}
-          onUpdateCardDoubleExposure={handleUpdateCardDoubleExposure}
+          onUpdateCardDoubleExposure={isMockup ? (id,update)=>updateMockupCard(id,card=>({...card,...update})) : handleUpdateCardDoubleExposure}
           onUpdateCollageSettings={(updated) => setCollageSettings(prev => ({ ...prev, ...updated }))}
           onDeleteCard={handleDeleteCard}
           onLoadMockup={handleLoadMockup}
@@ -599,10 +603,12 @@ export default function App() {
           onCloseMobileSection={() => {
             setActiveMobileSection(null);
             setIsMobileMenuOpen(false);
+            setIsMobileAdjusting(false);
           }}
           onBackToMenu={() => {
             setActiveMobileSection(null);
             setIsMobileMenuOpen(true);
+            setIsMobileAdjusting(false);
           }}
           isAdjusting={isMobileAdjusting}
           setIsAdjusting={setIsMobileAdjusting}
@@ -610,14 +616,14 @@ export default function App() {
       )}
 
       {/* Mobile Floating Trigger & Options Stack */}
-      {activeCards.length > 0 && (
+      {(isMockup || activeCards.length > 0) && (
         <div className="lg:hidden">
           {/* Main Floating Trigger Button at bottom center */}
           {!isMobileMenuOpen && !activeMobileSection && (
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               className="fixed bottom-6 left-1/2 -translate-x-1/2 w-14 h-14 bg-black border-3 border-white rounded-full flex items-center justify-center shadow-md active:scale-95 transition-all z-40 cursor-pointer "
-              title="Edit Controls"
+              title="Edit Controls" aria-label="Edit Controls"
             >
               <Sliders className="w-6 h-6 text-[#ead3a0]" />
             </button>
@@ -636,7 +642,8 @@ export default function App() {
 
           {/* Vertical options stack on the right side of the screen */}
           {isMobileMenuOpen && (
-            <div className="fixed bottom-6 right-6 flex flex-col items-end gap-3.5 z-50 animate-fade-in">
+            <div className="fixed bottom-6 right-6 flex flex-col items-end gap-3.5 z-50 animate-fade-in max-h-[calc(100dvh-48px)] overflow-y-auto">
+              {isMockup && <span className="bg-[#294d39] text-white border border-white px-3 py-1.5 text-xs font-bold">Editing {['Pocket','Left','Center','Right'][selectedMockupSlot]} photo</span>}
               {/* Category selection buttons */}
               {[
                 { id: 'presets', label: 'Retro Filters', icon: <Sparkles className="w-5 h-5 text-white" /> },
@@ -644,7 +651,7 @@ export default function App() {
                 { id: 'frame', label: 'Borders & Paper', icon: <Compass className="w-5 h-5 text-white" /> },
                 { id: 'caption', label: 'Caption', icon: <Type className="w-5 h-5 text-white" /> },
                 { id: 'doubleExposure', label: 'Double exposure', icon: <ImageIcon className="w-5 h-5 text-[#eab6a0]" /> },
-                ...(mode === 'collage' ? [{ id: 'collage', label: 'Canvas Background', icon: <Layout className="w-5 h-5 text-white" /> }] : []),
+                ...(!isMockup && mode === 'collage' ? [{ id: 'collage', label: 'Canvas Background', icon: <Layout className="w-5 h-5 text-white" /> }] : []),
               ].map((cat) => (
                 <button
                   key={cat.id}
@@ -679,7 +686,6 @@ export default function App() {
           )}
         </div>
       )}
-      </>}
     </div>
   );
 }

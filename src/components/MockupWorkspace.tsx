@@ -32,6 +32,26 @@ export function MockupWorkspace({slots,editedPhotos,canvas,busy,error,onUpload,o
         {busy&&<div role="status" className={canvas?'mockup-updating':'mockup-loading'}>{canvas?'Updating…':'Preparing preview…'}</div>}
         {error&&<div role="alert" className="mockup-loading mockup-error"><span>{error}</span><button onClick={onRetry}>Try again</button></div>}
       </div>
+      <div className="mockup-mobile-controls" aria-label="Select and replace a mockup photo">
+        <div className="mockup-mobile-selection">
+          <span>Tap a print to edit it</span>
+          <strong>{NAMES[selectedSlot]} selected</strong>
+        </div>
+        <div className="mockup-mobile-slots">
+          {slots.map((card,i)=><button key={i} type="button" aria-label={'Select '+NAMES[i]+' photo'} aria-pressed={selectedSlot===i} onClick={()=>onSelectSlot(i)}>
+            <img src={card.imageUrl} alt=""/><span>{NAMES[i]}</span>
+          </button>)}
+        </div>
+        <label className="mockup-mobile-replace"><Upload size={17}/> Replace {NAMES[selectedSlot].toLowerCase()} photo
+          <input type="file" aria-label={'Replace selected '+NAMES[selectedSlot].toLowerCase()+' photo'} accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.currentTarget.files?.[0];if(file)onUpload(selectedSlot,file);e.currentTarget.value=''}}/>
+        </label>
+        {editedPhotos.length>0&&<div className="mockup-mobile-import">
+          <select aria-label="Choose an edited photo for the selected print" value={editedPhotos.findIndex(p=>p.card.imageUrl===slots[selectedSlot].imageUrl)} onChange={e=>{const index=Number(e.target.value);if(index>=0)onChoose(selectedSlot,editedPhotos[index].card)}}>
+            <option value={-1} disabled>Choose edited photo</option>{editedPhotos.map((p,n)=><option key={n} value={n}>{p.label}</option>)}
+          </select>
+          <button onClick={onImport}><ImagePlus size={14}/> Fill all</button>
+        </div>}
+      </div>
     </section>
     <aside className="mockup-panel" aria-label="Mockup photo controls">
       <h2>Your photos</h2>
