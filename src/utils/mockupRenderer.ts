@@ -9,6 +9,8 @@ export interface MockupSlot {
   // Visible part of the image window (e.g. clipped by a pocket or another print).
   visible?: readonly Point[];
   zIndex?: number;
+  paper?: readonly Point[];
+  caption?: Quad;
 }
 export interface PhotoMockup {
   name: string;
@@ -40,7 +42,16 @@ function inverseHomography(quad: Quad): number[] {
   return matrix.map(row=>row[8]);
 }
 
-function project(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, quad: Quad, visible: readonly Point[], background: ImageData) {
+export function pointInPolygon(x:number,y:number,polygon:readonly Point[]) {
+  let inside=false;
+  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+    const [xi,yi]=polygon[i], [xj,yj]=polygon[j];
+    if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) inside=!inside;
+  }
+  return inside;
+}
+
+function project(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, quad: Quad, visible: readonly Point[], background: ImageData, ink=false, occluders:readonly (readonly Point[])[] = []) {
   const h=inverseHomography(quad);
   const minX=Math.max(0, Math.floor(Math.min(...quad.map(p=>p[0]))));
   const minY=Math.max(0, Math.floor(Math.min(...quad.map(p=>p[1]))));
@@ -69,9 +80,9 @@ function project(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, quad:
     const key=Math.min(r,b)-g;
     // The backdrop itself contains the occlusion and contact shadows.
     // Only the magenta photo area is replaced; the physical paper and denim are untouched.
-    if(key<24 || r<b*0.78) continue;
-    const coverage=Math.min(1,Math.max(0,(key-24)/45));
-    const shade=Math.min(1,r/253);
+    if(ink ? occluders.some(p=>pointInPolygon(dx,dy,p)) : (key<24 || r<b*0.78)) continue;
+    const coverage=ink?1:Math.min(1,Math.max(0,(key-24)/45));
+    const shade=ink?1:Math.min(1,r/253);
 
     for(let c=0;c<4;c++) {
       data.data[i+c]=(src[(y0*sw+x0)*4+c]*(1-tx)+src[(y0*sw+x1)*4+c]*tx)*(1-ty)
@@ -90,6 +101,48 @@ function project(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, quad:
   ctx.restore();
 }
 
+const paperColors: Record<string,number[]> = {
+  vintage:[244,235,208], cream:[253,250,242], charcoal:[34,37,42],
+  'kraft-paper':[210,180,140], 'pastel-pink':[252,231,243], 'pastel-blue':[224,242,254]
+};
+function tintPaper(ctx:CanvasRenderingContext2D, original:ImageData, polygon:readonly Point[], photo:Quad, style:string, occluders:readonly (readonly Point[])[]) {
+  const target=paperColors[style];
+  if(!target) return;
+  const x0=Math.max(0,Math.floor(Math.min(...polygon.map(p=>p[0])))), y0=Math.max(0,Math.floor(Math.min(...polygon.map(p=>p[1]))));
+  const x1=Math.min(ctx.canvas.width,Math.ceil(Math.max(...polygon.map(p=>p[0])))), y1=Math.min(ctx.canvas.height,Math.ceil(Math.max(...polygon.map(p=>p[1]))));
+  const pixels=ctx.getImageData(x0,y0,x1-x0,y1-y0);
+  for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){
+    if(!pointInPolygon(x+.5,y+.5,polygon)||pointInPolygon(x+.5,y+.5,photo)||occluders.some(p=>pointInPolygon(x+.5,y+.5,p))) continue;
+    const i=(y*original.width+x)*4, j=((y-y0)*pixels.width+x-x0)*4;
+    const [r,g,b]=[original.data[i],original.data[i+1],original.data[i+2]];
+    // Restrict color changes to the original pale fiber paper, not denim or photo placeholders.
+    if(r<80 || r<g-8 || g<b-8 || Math.max(r,g,b)-Math.min(r,g,b)>80) continue;
+    const blend=Math.min(1,Math.max(0,(r-80)/55));
+    const shade=Math.min(1.15, (r*.30+g*.59+b*.11)/232);
+    for(let c=0;c<3;c++) pixels.data[j+c]=original.data[i+c]*(1-blend)+target[c]*shade*blend;
+  }
+  ctx.putImageData(pixels,x0,y0);
+}
+
+async function captionLayer(card:PolaroidCard){
+  const f=card.frame;
+  const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=240;
+  const ctx=canvas.getContext('2d')!;
+  try {await document.fonts.load(`80px "${f.fontFamily}"`);await document.fonts.load(`22px "${f.dateFontFamily}"`);} catch {}
+  if(f.caption.trim()){
+    const size=Math.min(1000*f.fontSize/400,850/Math.max(1,f.caption.length)/.65);
+    ctx.font=`${size}px "${f.fontFamily}", cursive, sans-serif`;
+    ctx.fillStyle=f.markerColor;ctx.textBaseline='middle';ctx.textAlign=f.textAlignment;
+    ctx.save();ctx.translate(f.textAlignment==='left'?100:f.textAlignment==='right'?900:500,105);
+    ctx.rotate(f.textAngle*Math.PI/180);ctx.fillText(f.caption,0,0,800);ctx.restore();
+  }
+  if(f.showDate && f.dateText.trim()){
+    ctx.font=`22px "${f.dateFontFamily}", monospace`;ctx.fillStyle=f.style==='charcoal'?'rgba(255,255,255,.55)':'rgba(0,0,0,.55)';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(f.dateText,930,228,850);
+  }
+  return canvas;
+}
+const cache=new WeakMap<PolaroidCard,Promise<HTMLCanvasElement>>();
+
 export async function renderPhotoMockup(template: PhotoMockup, cards: readonly PolaroidCard[], width=template.width) {
   if(cards.length!==template.slots.length) throw new Error('Each mockup slot needs a photo');
   const background=await loadImage(template.image);
@@ -99,12 +152,15 @@ export async function renderPhotoMockup(template: PhotoMockup, cards: readonly P
   ctx.drawImage(background,0,0,canvas.width,canvas.height);
   const original=ctx.getImageData(0,0,canvas.width,canvas.height);
   const scale=width/template.width;
-  const cache=new Map<PolaroidCard,Promise<HTMLCanvasElement>>();
   const scaled=(p:Point):Point=>[p[0]*scale,p[1]*scale];
-  for(const i of template.slots.map((_,i)=>i).sort((a,b)=>(template.slots[a].zIndex??0)-(template.slots[b].zIndex??0))){
+  const ordered=template.slots.map((_,i)=>i).sort((a,b)=>(template.slots[a].zIndex??0)-(template.slots[b].zIndex??0));
+  for(const i of ordered){
     const card=cards[i], slot=template.slots[i];
+    const quad=slot.corners.map(scaled) as unknown as Quad;
+    const occluders=ordered.slice(ordered.indexOf(i)+1).map(j=>template.slots[j].paper).filter((p):p is readonly Point[]=>!!p).map(p=>p.map(scaled));
+    if(slot.paper) tintPaper(ctx,original,slot.paper.map(scaled),quad,card.frame.style,occluders);
     if(!cache.has(card)) cache.set(card,(async()=>{
-      const print=await renderPolaroidToCanvas({...card,frame:{...card.frame,aspectRatio:'4:5'}},1200);
+      const print=await renderPolaroidToCanvas({...card,frame:{...card.frame,aspectRatio:'4:5',caption:'',showDate:false,style:'classic'}},1200);
       // Extract the edited photograph, not its digital paper border.
       const border=Math.round(print.width*.055);
       const crop=document.createElement('canvas');
@@ -112,10 +168,13 @@ export async function renderPhotoMockup(template: PhotoMockup, cards: readonly P
       crop.height=print.height-border-Math.round(print.width*.22);
       crop.getContext('2d')!.drawImage(print,border,border,crop.width,crop.height,0,0,crop.width,crop.height);
       return crop;
-    })());
+    })().catch(error=>{cache.delete(card);throw error}));
     const source=await cache.get(card)!;
-    const quad=slot.corners.map(scaled) as unknown as Quad;
     project(ctx,source,quad,(slot.visible??slot.corners).map(scaled),original);
+    if(slot.caption && (card.frame.caption.trim() || (card.frame.showDate && card.frame.dateText.trim()))){
+      const caption=slot.caption.map(scaled) as unknown as Quad;
+      project(ctx,await captionLayer(card),caption,caption,original,true,occluders);
+    }
   }
   return canvas;
 }

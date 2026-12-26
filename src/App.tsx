@@ -57,8 +57,8 @@ const SAMPLE_PHOTOS = [
 
 function sampleMockupCards(): PolaroidCardType[] {
   return SAMPLE_PHOTOS.map((sample,i)=>({
-    id:'mockup-sample-'+i, imageUrl:sample.url, originalWidth:627, originalHeight:627,
-    filter:{...DEFAULT_FILTER_SETTINGS},frame:{...DEFAULT_FRAME_SETTINGS,caption:''},
+    id:nextCardId(), imageUrl:sample.url, originalWidth:627, originalHeight:627,
+    filter:{...DEFAULT_FILTER_SETTINGS},frame:{...DEFAULT_FRAME_SETTINGS,caption:'',showDate:false,dateText:getFormattedCurrentDate(),aspectRatio:'4:5'},
     x:50,y:50,rotation:0,scale:1,zIndex:i
   }));
 }
@@ -71,6 +71,7 @@ export default function App() {
   const [isExporting, setIsExporting] = useState(false);
   const [isMockup, setIsMockup] = useState(()=>new URLSearchParams(window.location.search).get('mode')==='mockups');
   const [mockupSlots, setMockupSlots] = useState<PolaroidCardType[]>(sampleMockupCards);
+  const [selectedMockupSlot,setSelectedMockupSlot] = useState(0);
   const mockupVisited = useRef(isMockup);
   const [mockupResult, setMockupResult] = useState<{slots:PolaroidCardType[]; canvas:HTMLCanvasElement|null; error:string}|null>(null);
   const [mockupRetry,setMockupRetry] = useState(0);
@@ -82,12 +83,12 @@ export default function App() {
   useEffect(()=>{
     if(!isMockup || mockupResult?.slots===mockupSlots) return;
     let canceled=false;
-    renderPhotoMockup(DENIM_MOCKUP,mockupSlots).then(canvas=>{
+    const timer=window.setTimeout(()=>renderPhotoMockup(DENIM_MOCKUP,mockupSlots).then(canvas=>{
       if(!canceled) setMockupResult({slots:mockupSlots,canvas,error:''});
     }).catch(()=>{
       if(!canceled) setMockupResult({slots:mockupSlots,canvas:null,error:'Could not create the mockup. Please try again.'});
-    });
-    return ()=>{canceled=true};
+    }),100);
+    return ()=>{canceled=true;window.clearTimeout(timer)};
   },[isMockup,mockupSlots,mockupRetry,mockupResult]);
 
   // Mobile Floating Menu States
@@ -322,13 +323,18 @@ export default function App() {
     ...(singleCard ? [{card:singleCard,label:'Single photo'}] : []),
     ...collageCards.map((card,i)=>({card,label:'Collage photo '+(i+1)}))
   ];
+  const copyMockupCard = (card:PolaroidCardType):PolaroidCardType => ({...card,id:nextCardId(),filter:{...card.filter},frame:{...card.frame,aspectRatio:'4:5'}});
+  const updateMockupCard = (id:string,update:(card:PolaroidCardType)=>PolaroidCardType) => {
+    setMockupSlots(prev=>prev.map(card=>card.id===id?update(card):card));
+  };
   const fillMockup = (cards:PolaroidCardType[]) => {
-    if(cards.length) setMockupSlots(Array.from({length:DENIM_MOCKUP.slots.length},(_,i)=>cards[i%cards.length]));
+    if(cards.length) setMockupSlots(Array.from({length:DENIM_MOCKUP.slots.length},(_,i)=>copyMockupCard(cards[i%cards.length])));
   };
   const chooseMockupPhoto = (index:number,card:PolaroidCardType) => {
-    setMockupSlots(prev=>prev.map((c,i)=>i===index?card:c));
+    setMockupSlots(prev=>prev.map((c,i)=>i===index?copyMockupCard(card):c));
   };
   const handleMockupUpload = async (index:number,file:File) => {
+    setSelectedMockupSlot(index);
     setMockupUploads(n=>n+1);
     try {
       const {url,width,height}=await loadLocalImage(file);
@@ -339,7 +345,7 @@ export default function App() {
   // 4. Board Reset action
   const handleReset = () => {
     if (!confirm(isMockup ? 'Reset this mockup to its example photos?' : 'Clear the current work? This cannot be undone.')) return;
-    if (isMockup) { setMockupSlots(sampleMockupCards()); return; }
+    if (isMockup) { setMockupSlots(sampleMockupCards()); setSelectedMockupSlot(0); return; }
     if (mode === 'single') {
       setSingleCard(null);
     } else {
@@ -433,7 +439,14 @@ export default function App() {
         slots={mockupSlots} editedPhotos={editedPhotos}
         canvas={mockupResult?.canvas ?? null}
         busy={mockupBusy} error={mockupError}
-        onUpload={handleMockupUpload} onChoose={chooseMockupPhoto}
+        selectedSlot={selectedMockupSlot} onSelectSlot={setSelectedMockupSlot}
+        onUpload={handleMockupUpload} onChoose={(index,card)=>{chooseMockupPhoto(index,card);setSelectedMockupSlot(index)}}
+        editor={<Sidebar mode="single" cards={mockupSlots} selectedCardId={mockupSlots[selectedMockupSlot]?.id ?? null}
+          collageSettings={collageSettings} mockupSlotName={['Pocket','Left','Center','Right'][selectedMockupSlot]} mockupCaptionHidden={selectedMockupSlot===0}
+          onUpdateCardFilter={(id,filter)=>updateMockupCard(id,card=>({...card,filter:{...card.filter,...filter}}))}
+          onUpdateCardFrame={(id,frame)=>updateMockupCard(id,card=>({...card,frame:{...card.frame,...frame}}))}
+          onUpdateCardDoubleExposure={(id,update)=>updateMockupCard(id,card=>({...card,...update}))}
+          onUpdateCardLayout={()=>{}} onUpdateCollageSettings={()=>{}} onDeleteCard={()=>{}} />}
         onImport={()=>fillMockup(editedPhotos.map(p=>p.card))}
         onRetry={()=>{setMockupResult(null);setMockupRetry(n=>n+1)}}
       /> : <>

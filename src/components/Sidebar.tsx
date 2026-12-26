@@ -56,6 +56,8 @@ interface SidebarProps {
   onDeleteCard: (id: string) => void;
   onLoadMockup?: (id: string) => void;
   onReplaceCardImage?: (id: string, file: File) => void;
+  mockupSlotName?: string;
+  mockupCaptionHidden?: boolean;
   isMobileView?: boolean;
   activeMobileSection?: string | null;
   onCloseMobileSection?: () => void;
@@ -77,6 +79,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onDeleteCard,
   onLoadMockup,
   onReplaceCardImage,
+  mockupSlotName,
+  mockupCaptionHidden = false,
   isMobileView = false,
   activeMobileSection = null,
   onCloseMobileSection,
@@ -87,11 +91,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Accordion active sections
   const [openSections, setOpenSections] = useState({
     mockups: true,
-    presets: true,
-    doubleExposure: true,
+    presets: !mockupSlotName,
+    doubleExposure: !mockupSlotName,
     filters: false,
-    frame: true,
-    caption: true,
+    frame: !mockupSlotName,
+    caption: !mockupSlotName,
     collage: true,
   });
 
@@ -652,7 +656,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="p-4 border-b-2 border-black bg-[#efede5] shadow-sm flex flex-col gap-2">
         <h2 className="text-black font-retro text-[12px] tracking-wider flex items-center gap-2 uppercase">
           <Settings className="w-4 h-4 text-black" />
-          Edit photo
+          {mockupSlotName ? 'Edit '+mockupSlotName+' photo' : 'Edit photo'}
         </h2>
         {mode === 'collage' && selectedCardId && (
           <div className="flex flex-col gap-2 bg-[#d7dfd0] border-2 border-black p-2.5 brutal-shadow">
@@ -1153,7 +1157,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
 
                 {/* Aspect Ratio selector */}
-                <div className="space-y-2 pt-2 border-t border-slate-200">
+                {mockupSlotName ? <p className="text-xs text-slate-500">The photo shape is fixed by this photographed template.</p> : <div className="space-y-2 pt-2 border-t border-slate-200">
                   <label className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
                     <Maximize className="w-3.5 h-3.5 text-slate-900" />
                     Photo Cutout Aspect Ratio
@@ -1178,7 +1182,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       );
                     })}
                   </div>
-                </div>
+                </div>}
 
                 {/* Specific layout options in Collage mode */}
                 {mode === 'collage' && selectedCard && (
@@ -1243,6 +1247,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {openSections.caption && (
               <div className="p-4 space-y-4 animate-fade-in text-slate-800">
                 
+                {mockupCaptionHidden && <p className="text-xs text-slate-500">The denim pocket hides the caption and date on this print.</p>}
                 {/* Caption Text Box */}
                 <div className="space-y-1.5">
                   <label className="text-xs text-slate-600 font-medium block">Write Caption Text</label>
