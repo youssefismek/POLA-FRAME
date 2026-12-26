@@ -26,7 +26,7 @@
   <!-- <meta name="p:domain_verify" content="YOUR_CODE" /> -->
 
   <link rel="preload" as="image" href="/hero/scrapbook-desk.webp" />
-  <link rel="preload" as="image" href="/hero/paper.webp" />
+  <link rel="preload" as="image" href="/hero/hero-card.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Rubik+Mono+One&family=Space+Grotesk:wght@400;500;700&family=VT323&display=swap" rel="stylesheet" />
@@ -124,14 +124,12 @@
     .desk { position:absolute; inset:0; }
     .desk img { width:100%; height:100%; object-fit:cover; object-position:center; }
     .desk .hero-image-right { display:none; }
-    .paper { position:absolute; left:29.5%; top:14%; width:41%; height:72%; z-index:2;
-      border-style:solid; border-color:transparent; border-width:6.25cqw 7.6cqw 3.6cqw;
-      border-image:url("/hero/paper.webp") 14% 22% 8% fill / 6.25cqw 7.6cqw 3.6cqw stretch;
-      filter:drop-shadow(1px 2px 1px #0005) drop-shadow(4px 7px 5px #0004); }
-    .paper-lines { position:absolute; left:-4.4cqw; right:-5.6cqw; top:-1.2cqw; bottom:-1cqw; pointer-events:none; background:
-      linear-gradient(90deg,transparent 2.6cqw,#a93b2638 2.6cqw,#a93b2638 calc(2.6cqw + 1px),transparent calc(2.6cqw + 1px)),
-      repeating-linear-gradient(transparent 0 2.05cqw,#294d3910 2.05cqw calc(2.05cqw + 1px)); mix-blend-mode:multiply; }
-    .paper-text { position:absolute; left:-1.2cqw; right:-2.6cqw; top:50%; transform:translateY(-50%); }
+    .paper { position:absolute; left:29%; top:18%; width:42%; height:64%; z-index:2; transform:rotate(-1.4deg);
+      display:grid; align-items:center; padding:4.5cqw 4.8cqw 3.8cqw; }
+    .paper::before { content:""; position:absolute; inset:0; pointer-events:none;
+      background:url("/hero/hero-card.webp") center / 100% 100% no-repeat;
+      filter:drop-shadow(1px 2px 1px #0005) drop-shadow(5px 8px 5px #0003); }
+    .paper-text { position:relative; z-index:1; }
     .hero h1 { font-family:"Rubik Mono One","Arial Black",sans-serif; font-weight:900; text-transform:uppercase;
       font-size:3.1cqw; line-height:1.12; letter-spacing:-.045em; margin:0 0 1.7cqw; color:var(--ink); }
     .hero h1 em { font-style:normal; background:linear-gradient(transparent 55%,var(--yellow) 55%,var(--yellow) 94%,transparent 94%);
@@ -143,9 +141,8 @@
       .scene { aspect-ratio:auto; padding:24px 16px 0; container-type:normal;
         background:repeating-linear-gradient(0deg,transparent 0 39px,#fcf7e83b 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#fcf7e83b 39px 40px),#82966e; }
       .paper { position:relative; left:auto; top:auto; width:100%; max-width:580px; height:auto; margin:0 auto;
-        border-width:54px 40px 34px; border-image-width:54px 40px 34px; }
-      .paper-lines { display:none; }
-      .paper-text { position:static; transform:none; padding:6px 0 5px; }
+        padding:48px 30px 38px; transform:rotate(-0.65deg); }
+      .paper-text { padding:5px 0; }
       .hero h1 { font-size:clamp(28px,7.2vw,43px); margin-bottom:14px; }
       .hero p.lead { font-size:16px; max-width:none; margin-bottom:20px; }
       .hero .btn { font-size:13px; padding:14px 12px; width:100%; }
@@ -240,7 +237,6 @@
     <div class="hero">
       <div class="scene">
         <div class="paper">
-          <div class="paper-lines" aria-hidden="true"></div>
           <div class="paper-text">
             <h1>Make every photo <em>feel like film.</em></h1>
             <p class="lead">Turn everyday photos into vintage instant prints. Add film filters, paper frames and handwritten captions — all from your browser.</p>
