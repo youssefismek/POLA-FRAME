@@ -3,20 +3,21 @@ The two legal pages are deliberately preview drafts and carry noindex until fina
 
 ## Blocking items
 - [ ] Confirm the responsible operator's legal identity and jurisdiction, with appropriate guardian/legal support if required.
-- [ ] Create and test a dedicated project mailbox (e.g. contact@stilltape.com, only after it really exists). Add it to both pages.
+- [x] Configure and test contact@stilltape.com via Cloudflare Email Routing. The operator confirmed receipt of a test email on December 27, 2026. Added the address to both legal pages and the homepage footer.
+- [ ] Configure or verify a suitable reply-from address before handling public support messages, so the private destination address is not disclosed.
 - [ ] Review the applicability of Moroccan Law 09-08 with the CNDP or a qualified professional. Confirm any required declaration/authorization and its reference, especially foreign hosting/data transfers. Do not invent a CNDP number.
 - [ ] Verify hosting/analytics log data, retention, provider terms, international transfers, and lawful basis. Decide whether to disable or implement consent for optional analytics before launch. The current editor mounts Vercel Analytics.
 - [ ] Confirm whether external Google Fonts requests should be replaced by locally hosted, appropriately licensed fonts; record licenses. Check other third-party assets and dependencies.
 - [ ] Review whether international privacy and consumer laws apply (including GDPR where applicable). Confirm age-related requirements, privacy rights, commercial-use permissions and the operator's terms.
 - [ ] Audit ownership/permission for sample photographs, generated mockup backgrounds, hero artwork, typography, and visible third-party branding. Document asset provenance and clarify permitted export uses. No verified clearance is claimed by these draft terms.
-- [ ] Finalize draft notices and dates, add verified legal contact/registration details and remove noindex only after approval. Update sitemap and metadata during the SEO pass.
+- [ ] Finalize draft notices and dates, add verified legal operator/registration details and remove noindex only after approval. Update sitemap and metadata during the SEO pass.
 - [ ] Test legal links on the deployed preview and review on a real mobile device before production release.
 
 ## Implementation facts (checked in source)
 - Local image opening uses browser object URLs and canvas; editor output is downloaded as PNG.
 - No user accounts/payments, app-level image upload or persistent photo library in the current exposed modes.
 - The editor imports @vercel/analytics/react; its production dashboard settings/retention are not verified here.
-- Google Fonts requests are external. Cloudflare handles DNS, Vercel hosts the site.
+- Google Fonts requests are external. Cloudflare handles DNS and incoming email forwarding to a Gmail inbox; Vercel hosts the site.
 - Legacy collage presets contain external Unsplash URLs; the public editor exposes single photo and current local photo mockups only. Audit/remove any unused legacy remote presets before release.
 
 ## Official references
