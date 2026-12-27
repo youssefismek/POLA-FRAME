@@ -1,21 +1,13 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { PolaroidCard as PolaroidCardType } from '../types';
 import { FRAME_STYLES } from '../data/filters';
 
 interface PolaroidCardProps {
   card: PolaroidCardType;
-  isSelected?: boolean;
-  isCollageMode?: boolean;
-  onSelect?: () => void;
-  onUpdateLayout?: (layout: { x?: number; y?: number; rotation?: number; scale?: number }) => void;
 }
 
 export const PolaroidCard: React.FC<PolaroidCardProps> = ({
   card,
-  isSelected = false,
-  isCollageMode = false,
-  onSelect,
-  onUpdateLayout,
 }) => {
   const { 
     filter, 
@@ -28,8 +20,6 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
     image1Gamma = 1.0, 
     image2Gamma = 1.0 
   } = card;
-  const cardRef = useRef<HTMLDivElement>(null);
-  const dragStartRef = useRef<{ startX: number; startY: number; cardX: number; cardY: number } | null>(null);
 
   // Get active background styling from FRAME_STYLES
   const framePreset = FRAME_STYLES.find((f) => f.id === frame.style) || FRAME_STYLES[0];
@@ -80,97 +70,6 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
     }
   };
 
-  // Drag handlers for Collage Mode
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (!isCollageMode || !onUpdateLayout) return;
-    onSelect?.();
-
-    // Prevent dragging if clicking delete/rotate controls (will be outside)
-    if ((e.target as HTMLElement).closest('.card-control-btn')) return;
-
-    e.preventDefault();
-    const board = cardRef.current?.parentElement;
-    if (!board) return;
-
-    const boardRect = board.getBoundingClientRect();
-    dragStartRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      cardX: card.x,
-      cardY: card.y,
-    };
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      if (!dragStartRef.current) return;
-      const deltaX = moveEvent.clientX - dragStartRef.current.startX;
-      const deltaY = moveEvent.clientY - dragStartRef.current.startY;
-
-      // Convert pixel delta to percentage of board
-      const pctDeltaX = (deltaX / boardRect.width) * 100;
-      const pctDeltaY = (deltaY / boardRect.height) * 100;
-
-      onUpdateLayout({
-        x: Math.max(0, Math.min(100, dragStartRef.current.cardX + pctDeltaX)),
-        y: Math.max(0, Math.min(100, dragStartRef.current.cardY + pctDeltaY)),
-      });
-    };
-
-    const handleMouseUp = () => {
-      dragStartRef.current = null;
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-  };
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (!isCollageMode || !onUpdateLayout) return;
-    onSelect?.();
-
-    if ((e.target as HTMLElement).closest('.card-control-btn')) return;
-
-    const touch = e.touches[0];
-    const board = cardRef.current?.parentElement;
-    if (!board) return;
-
-    const boardRect = board.getBoundingClientRect();
-    dragStartRef.current = {
-      startX: touch.clientX,
-      startY: touch.clientY,
-      cardX: card.x,
-      cardY: card.y,
-    };
-
-    const handleTouchMove = (moveEvent: TouchEvent) => {
-      if (!dragStartRef.current || !moveEvent.touches.length) return;
-      if (moveEvent.cancelable) moveEvent.preventDefault();
-      const touchMove = moveEvent.touches[0];
-      const deltaX = touchMove.clientX - dragStartRef.current.startX;
-      const deltaY = touchMove.clientY - dragStartRef.current.startY;
-
-      const pctDeltaX = (deltaX / boardRect.width) * 100;
-      const pctDeltaY = (deltaY / boardRect.height) * 100;
-
-      onUpdateLayout({
-        x: Math.max(0, Math.min(100, dragStartRef.current.cardX + pctDeltaX)),
-        y: Math.max(0, Math.min(100, dragStartRef.current.cardY + pctDeltaY)),
-      });
-    };
-
-    const handleTouchEnd = () => {
-      dragStartRef.current = null;
-      document.removeEventListener('touchmove', handleTouchMove);
-      document.removeEventListener('touchend', handleTouchEnd);
-      document.removeEventListener('touchcancel', handleTouchEnd);
-    };
-
-    document.addEventListener('touchmove', handleTouchMove, { passive: false });
-    document.addEventListener('touchend', handleTouchEnd);
-    document.addEventListener('touchcancel', handleTouchEnd);
-  };
-
   // Temperature color blend overlays
   const getTempColorStyle = () => {
     if (filter.temperature === 0) return {};
@@ -186,20 +85,6 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
 
   // Frame custom width sizing (makes the container scale dynamically or look neat)
   const getCardStyle = (): React.CSSProperties => {
-    if (isCollageMode) {
-      return {
-        position: 'absolute',
-        left: `${card.x}%`,
-        top: `${card.y}%`,
-        transform: `translate(-50%, -50%) rotate(${card.rotation}deg) scale(${card.scale})`,
-        zIndex: card.zIndex,
-        width: '24%', // Match the export canvas relative to the board
-        cursor: 'move',
-        touchAction: 'none',
-        containerType: 'inline-size',
-        transition: dragStartRef.current ? 'none' : 'transform 0.1s ease-out, box-shadow 0.2s ease-out',
-      };
-    }
     return {
       width: '100%',
       maxWidth: '380px',
@@ -211,15 +96,11 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
   return (
     <div
       id={`polaroid-card-${card.id}`}
-      ref={cardRef}
       style={getCardStyle()}
-      onMouseDown={handleMouseDown}
-      onTouchStart={handleTouchStart}
       className={`
         ${framePreset.bgClass}
         print-card rounded-none relative select-none overflow-hidden
-        ${isSelected && isCollageMode ? 'outline outline-2 outline-[#a93b26] shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]' : 'shadow-[3px_3px_0px_0px_rgba(0,0,0,0.45)]'}
-        ${isCollageMode ? 'cursor-move transition-transform' : ''}
+        shadow-[3px_3px_0px_0px_rgba(0,0,0,0.45)]
       `}
     >
       <div className="print-card-content">
@@ -254,7 +135,7 @@ export const PolaroidCard: React.FC<PolaroidCardProps> = ({
         {/* The Photo itself */}
         <img
           src={imageUrl}
-          alt="Polaroid filter preview"
+          alt="Instant photo filter preview"
           draggable={false}
           style={{
             filter: doubleExposureEnabled 

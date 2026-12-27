@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   FilterSettings, 
   FrameSettings, 
-  CollageSettings, 
   PolaroidCard, 
   FrameStyle, 
   LightLeakStyle,
@@ -13,10 +12,8 @@ import {
   GOOGLE_HANDWRITING_FONTS, 
   FRAME_STYLES, 
   MARKER_COLORS, 
-  COLLAGE_BACKGROUNDS 
 } from '../data/filters';
 import { loadLocalImage, reportImageError } from '../utils/localImage';
-import { MOCKUP_PRESETS } from '../data/mockups';
 import { 
   Sliders, 
   Type, 
@@ -25,22 +22,18 @@ import {
   ChevronDown, 
   ChevronUp, 
   Calendar, 
-  Trash2, 
+  Trash2,
   Compass, 
   Maximize, 
-  Layout, 
   Image as ImageIcon,
   Palette
 } from 'lucide-react';
 
 interface SidebarProps {
-  mode: 'single' | 'collage';
   cards: PolaroidCard[];
   selectedCardId: string | null;
-  collageSettings: CollageSettings;
   onUpdateCardFilter: (id: string, filter: Partial<FilterSettings>) => void;
   onUpdateCardFrame: (id: string, frame: Partial<FrameSettings>) => void;
-  onUpdateCardLayout: (id: string, layout: { rotation?: number; scale?: number }) => void;
   onUpdateCardDoubleExposure?: (
     id: string, 
     update: { 
@@ -52,10 +45,6 @@ interface SidebarProps {
       image2Gamma?: number; 
     }
   ) => void;
-  onUpdateCollageSettings: (settings: Partial<CollageSettings>) => void;
-  onDeleteCard: (id: string) => void;
-  onLoadMockup?: (id: string) => void;
-  onReplaceCardImage?: (id: string, file: File) => void;
   mockupSlotName?: string;
   mockupCaptionHidden?: boolean;
   isMobileView?: boolean;
@@ -67,18 +56,11 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  mode,
   cards,
   selectedCardId,
-  collageSettings,
   onUpdateCardFilter,
   onUpdateCardFrame,
-  onUpdateCardLayout,
   onUpdateCardDoubleExposure,
-  onUpdateCollageSettings,
-  onDeleteCard,
-  onLoadMockup,
-  onReplaceCardImage,
   mockupSlotName,
   mockupCaptionHidden = false,
   isMobileView = false,
@@ -90,13 +72,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   // Accordion active sections
   const [openSections, setOpenSections] = useState({
-    mockups: true,
     presets: !mockupSlotName,
     doubleExposure: !mockupSlotName,
     filters: false,
     frame: !mockupSlotName,
     caption: !mockupSlotName,
-    collage: true,
   });
 
   const toggleSection = (section: keyof typeof openSections) => {
@@ -134,17 +114,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  // Custom Background file upload helper
-  const handleBackgroundUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const { url } = await loadLocalImage(file);
-      onUpdateCollageSettings({ backgroundType: 'image', backgroundImageUrl: url });
-    } catch (error) { reportImageError(error); }
-  };
-
   const handleSecondPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -161,26 +130,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Floating panel for mobile view
   const getMobileSectionTitle = () => {
     switch (activeMobileSection) {
-      case 'mockups': return 'Collage templates';
       case 'presets': return 'Film filters';
       case 'doubleExposure': return 'Double Exposure';
       case 'filters': return 'Fine-Tune Photo';
       case 'frame': return 'Frame & Paper Style';
       case 'caption': return 'Caption';
-      case 'collage': return 'Tabletop Background';
       default: return 'Settings';
     }
   };
 
   const getMobileSectionIcon = () => {
     switch (activeMobileSection) {
-      case 'mockups': return <ImageIcon className="w-4 h-4 text-white" />;
       case 'presets': return <Sparkles className="w-4 h-4 text-white" />;
       case 'doubleExposure': return <ImageIcon className="w-4 h-4 text-white" />;
       case 'filters': return <Sliders className="w-4 h-4 text-white" />;
       case 'frame': return <Compass className="w-4 h-4 text-white" />;
       case 'caption': return <Type className="w-4 h-4 text-white" />;
-      case 'collage': return <Layout className="w-4 h-4 text-white" />;
       default: return <Settings className="w-4 h-4 text-white" />;
     }
   };
@@ -241,39 +206,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Content body */}
         <div className="p-2.5 max-h-[45dvh] overflow-y-auto bg-[#f3ead9] border border-white/40 mt-1 space-y-4">
-          {activeMobileSection === 'mockups' && mode === 'collage' && onLoadMockup && (
-            <div className="p-1 space-y-3">
-              <p className="text-[10px] font-mono text-black leading-relaxed">
-                Choose a pre-built mockup template scene:
-              </p>
-              <div className="grid grid-cols-1 gap-2">
-                {MOCKUP_PRESETS.map((mockup) => {
-                  const isSelected = collageSettings.mockupId === mockup.id;
-                  return (
-                    <button
-                      key={mockup.id}
-                      onClick={() => onLoadMockup(mockup.id)}
-                      className={`
-                        p-1.5 text-left border-2 border-black flex items-center gap-2.5 w-full cursor-pointer
-                        ${isSelected ? 'bg-black text-white' : 'bg-white text-black hover:bg-yellow-100'}
-                      `}
-                    >
-                      <img 
-                        src={mockup.thumbnail} 
-                        alt={mockup.name}
-                        referrerPolicy="no-referrer"
-                        className="w-10 h-10 object-cover border border-black/30"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <h4 className="text-[11px] font-bold font-pixel uppercase tracking-wide truncate">{mockup.name}</h4>
-                        <p className="text-[9px] font-mono leading-tight truncate opacity-85">{mockup.description}</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
 
           {activeMobileSection === 'presets' && hasSelectedCard && (
             <div className="grid grid-cols-2 gap-1.5 p-0.5">
@@ -494,35 +426,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
               </div>}
 
-              {/* Layout Rotation and Scale */}
-              {mode === 'collage' && selectedCard && (
-                <div className="pt-2 border-t border-black/10 space-y-2">
-                  <div className="space-y-0.5">
-                    <div className="flex justify-between text-[11px]">
-                      <span className="text-slate-600 font-semibold">Angle rotation</span>
-                      <span className="font-mono text-slate-700 font-bold">{selectedCard.rotation}°</span>
-                    </div>
-                    <input
-                      type="range" min="-180" max="180"
-                      value={selectedCard.rotation}
-                      onChange={(e) => onUpdateCardLayout(selectedCard.id, { rotation: parseInt(e.target.value) })}
-                      className="w-full accent-black h-1 bg-slate-300 cursor-pointer"
-                    />
-                  </div>
-                  <div className="space-y-0.5">
-                    <div className="flex justify-between text-[11px]">
-                      <span className="text-slate-600 font-semibold">Scale multiplier</span>
-                      <span className="font-mono text-slate-700 font-bold">{Math.round(selectedCard.scale * 100)}%</span>
-                    </div>
-                    <input
-                      type="range" min="50" max="150"
-                      value={selectedCard.scale * 100}
-                      onChange={(e) => onUpdateCardLayout(selectedCard.id, { scale: parseInt(e.target.value) / 100 })}
-                      className="w-full accent-black h-1 bg-slate-300 cursor-pointer"
-                    />
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
@@ -604,66 +507,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
 
-          {activeMobileSection === 'collage' && (
-            <div className="space-y-3.5 p-0.5">
-              {/* Table Canvas Size */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-700 block">Table Canvas Size</label>
-                <select
-                  value={collageSettings.aspectRatio}
-                  onChange={(e) => onUpdateCollageSettings({ aspectRatio: e.target.value as '16:9' | '4:3' | '1:1' })}
-                  className="w-full bg-white border-2 border-black px-2 py-1.5 text-xs text-black cursor-pointer"
-                >
-                  <option value="16:9">Widescreen (16:9)</option>
-                  <option value="4:3">Classic (4:3)</option>
-                  <option value="1:1">Square (1:1)</option>
-                </select>
-              </div>
-
-              {/* Materials */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-700 block">Tabletop Texture</label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {COLLAGE_BACKGROUNDS.map((bg) => {
-                    const isSelected = collageSettings.backgroundType === 'texture' && collageSettings.backgroundTexture === bg.id;
-                    return (
-                      <button
-                        key={bg.id}
-                        onClick={() => onUpdateCollageSettings({ backgroundType: 'texture', backgroundTexture: bg.id as any })}
-                        className={`
-                          p-1.5 text-left border-2 border-black cursor-pointer text-[11px]
-                          ${isSelected ? 'bg-black text-white' : 'bg-white text-black'}
-                        `}
-                      >
-                        <span className="font-bold block">{bg.name}</span>
-                      </button>
-                    );
-                  })}
-                  <button
-                    onClick={() => onUpdateCollageSettings({ backgroundType: 'color' })}
-                    className={`
-                      p-1.5 text-left border-2 border-black cursor-pointer text-[11px]
-                      ${collageSettings.backgroundType === 'color' ? 'bg-black text-white' : 'bg-white text-black'}
-                    `}
-                  >
-                    <span className="font-bold block">Solid Studio Color</span>
-                  </button>
-                </div>
-              </div>
-
-              {collageSettings.backgroundType === 'color' && (
-                <div className="space-y-1 animate-fade-in">
-                  <label className="text-[11px] text-slate-600 block">Custom Table Color</label>
-                  <input
-                    type="color"
-                    value={collageSettings.backgroundColor}
-                    onChange={(e) => onUpdateCollageSettings({ backgroundColor: e.target.value })}
-                    className="w-full h-8 cursor-pointer border-2 border-black p-0"
-                  />
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </div>
     );
@@ -679,88 +522,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <Settings className="w-4 h-4 text-black" />
           {mockupSlotName ? 'Edit '+mockupSlotName+' photo' : 'Edit photo'}
         </h2>
-        {mode === 'collage' && selectedCardId && (
-          <div className="flex flex-col gap-2 bg-[#d7dfd0] border-2 border-black p-2.5 brutal-shadow">
-            <div className="text-[11px] font-bold text-black uppercase tracking-wide">
-              Editing Selected Card
-            </div>
-            {onReplaceCardImage && selectedCard && (
-              <label className="flex items-center justify-center gap-2 bg-[#ead3a0] hover:bg-[#dfe6d5] border-2 border-black px-3 py-1 text-[11px] text-black font-extrabold uppercase tracking-wider shadow-sm cursor-pointer transition-all">
-                <ImageIcon className="w-3.5 h-3.5 text-black" />
-                <span>Replace Photo</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files.length > 0) {
-                      onReplaceCardImage(selectedCard.id, e.target.files[0]);
-                      e.target.value = "";
-                    }
-                  }}
-                  className="hidden"
-                />
-              </label>
-            )}
-          </div>
-        )}
       </div>
 
       <div className="flex-1 p-4 space-y-4">
         
-        {/* ========================================================= */}
-        {/* SECTION 0: RETRO MOCKUP SCENES (ONLY IN COLLAGE MODE) */}
-        {/* ========================================================= */}
-        {mode === 'collage' && onLoadMockup && (
-          <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
-            <button
-              onClick={() => toggleSection('mockups')}
-              className="w-full px-4 py-3 bg-[#ead3a0] hover:bg-[#dfe6d5] border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
-            >
-              <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
-                <ImageIcon className="w-4 h-4 text-black" />
-                Collage templates
-              </span>
-              {openSections.mockups ? <ChevronUp className="w-4 h-4 text-black" /> : <ChevronDown className="w-4 h-4 text-black" />}
-            </button>
-            
-            {openSections.mockups && (
-              <div className="p-4 space-y-3 animate-fade-in text-slate-800">
-                <p className="text-[11px] font-mono text-black leading-relaxed">
-                  Choose a ready-made composition.
-                </p>
-                <div className="grid grid-cols-1 gap-2">
-                  {MOCKUP_PRESETS.map((mockup) => {
-                    const isSelected = collageSettings.mockupId === mockup.id;
-                    return (
-                      <button
-                        key={mockup.id}
-                        onClick={() => onLoadMockup(mockup.id)}
-                        className={`
-                          p-2 text-left transition-all cursor-pointer border-2 border-black flex items-center gap-3 w-full
-                          ${isSelected 
-                            ? 'bg-black text-white' 
-                            : 'bg-slate-50 text-slate-800 hover:bg-yellow-100'
-                          }
-                        `}
-                      >
-                        <img 
-                          src={mockup.thumbnail} 
-                          alt={mockup.name}
-                          referrerPolicy="no-referrer"
-                          className="w-12 h-12 object-cover border border-black/30"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-bold font-pixel uppercase tracking-wide truncate">{mockup.name}</h4>
-                          <p className="text-[10px] font-mono leading-tight mt-0.5 line-clamp-2 opacity-85">{mockup.description}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
         
         {/* ========================================================= */}
         {/* SECTION 1: FILTER PRESETS */}
@@ -1205,44 +970,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </div>
                 </div>}
 
-                {/* Specific layout options in Collage mode */}
-                {mode === 'collage' && selectedCard && (
-                  <div className="pt-3 border-t border-slate-200 space-y-3">
-                    <h4 className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Board Layout</h4>
-                    
-                    {/* Rotation slider */}
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-slate-600">Card Angle</span>
-                        <span className="font-mono text-slate-400">{selectedCard.rotation}°</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="-180"
-                        max="180"
-                        value={selectedCard.rotation}
-                        onChange={(e) => onUpdateCardLayout(selectedCard.id, { rotation: parseInt(e.target.value) })}
-                        className="w-full accent-black h-1 bg-slate-200 rounded-lg cursor-pointer"
-                      />
-                    </div>
-
-                    {/* Scale slider */}
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-slate-600">Card Size</span>
-                        <span className="font-mono text-slate-400">{Math.round(selectedCard.scale * 100)}%</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="50"
-                        max="150"
-                        value={selectedCard.scale * 100}
-                        onChange={(e) => onUpdateCardLayout(selectedCard.id, { scale: parseInt(e.target.value) / 100 })}
-                        className="w-full accent-black h-1 bg-slate-200 rounded-lg cursor-pointer"
-                      />
-                    </div>
-                  </div>
-                )}
 
               </div>
             )}
@@ -1388,138 +1115,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
 
-        {/* ========================================================= */}
-        {/* SECTION 5: COLLAGE TABLETOP CONFIG (ONLY IN COLLAGE MODE) */}
-        {/* ========================================================= */}
-        {mode === 'collage' && (
-          <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
-            <button
-              onClick={() => toggleSection('collage')}
-              className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
-            >
-              <span className="flex items-center gap-2 text-black font-pixel text-[16px] tracking-widest font-bold">
-                <Layout className="w-4 h-4 text-black" />
-                Tabletop Background
-              </span>
-              {openSections.collage ? <ChevronUp className="w-4 h-4 text-black" /> : <ChevronDown className="w-4 h-4 text-black" />}
-            </button>
-
-            {openSections.collage && (
-              <div className="p-4 space-y-4 animate-fade-in text-slate-800">
-                
-                {/* Tabletop Aspect Ratio */}
-                <div className="space-y-1.5">
-                  <label className="text-xs text-slate-600 font-medium block">Table Canvas Size</label>
-                  <select
-                    value={collageSettings.aspectRatio}
-                    onChange={(e) => onUpdateCollageSettings({ aspectRatio: e.target.value as '16:9' | '4:3' | '1:1' })}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-black cursor-pointer shadow-xs"
-                  >
-                    <option value="16:9">Widescreen Pack (16:9)</option>
-                    <option value="4:3">Classic Photo Stack (4:3)</option>
-                    <option value="1:1">Square Grid (1:1)</option>
-                  </select>
-                </div>
-
-                {/* Tabletop Material Presets */}
-                <div className="space-y-1.5">
-                  <label className="text-xs text-slate-600 font-medium block">Background Material</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {COLLAGE_BACKGROUNDS.map((bg) => {
-                      const isSelected = collageSettings.backgroundType === 'texture' && collageSettings.backgroundTexture === bg.id;
-                      return (
-                        <button
-                          key={bg.id}
-                          onClick={() => onUpdateCollageSettings({ backgroundType: 'texture', backgroundTexture: bg.id as 'wood' | 'concrete' | 'linen' | 'cork' | 'none' })}
-                          className={`
-                            p-2 rounded-lg text-left text-xs font-semibold flex flex-col justify-between border transition-all cursor-pointer h-14
-                            ${isSelected 
-                              ? 'bg-slate-900 border-slate-950 text-white shadow-xs' 
-                              : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
-                            }
-                          `}
-                        >
-                          <span className="block text-[11px] font-bold">{bg.name}</span>
-                          <span className="block text-[9px] text-slate-400">Material texture</span>
-                        </button>
-                      );
-                    })}
-                    
-                    {/* Custom Solid Color option */}
-                    <button
-                      onClick={() => onUpdateCollageSettings({ backgroundType: 'color' })}
-                      className={`
-                        p-2 rounded-lg text-left text-xs font-semibold flex flex-col justify-between border transition-all cursor-pointer h-14
-                        ${collageSettings.backgroundType === 'color' 
-                          ? 'bg-slate-900 border-slate-950 text-white shadow-xs' 
-                          : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
-                        }
-                      `}
-                    >
-                      <span className="block text-[11px] font-bold">Solid Studio Color</span>
-                      <span className="block text-[9px] text-slate-400">Solid canvas background</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Background color picker (if Solid Color is selected) */}
-                {collageSettings.backgroundType === 'color' && (
-                  <div className="space-y-2 pt-2 animate-fade-in">
-                    <label className="text-xs text-slate-600 font-medium block">Select Table Color</label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="color"
-                        value={collageSettings.backgroundColor}
-                        onChange={(e) => onUpdateCollageSettings({ backgroundColor: e.target.value })}
-                        className="w-10 h-10 border border-slate-200 bg-white rounded-lg cursor-pointer p-0.5 shadow-xs"
-                      />
-                      <input
-                        type="text"
-                        value={collageSettings.backgroundColor}
-                        onChange={(e) => onUpdateCollageSettings({ backgroundColor: e.target.value })}
-                        className="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-900 shadow-xs"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* Custom tabletop background image upload! */}
-                <div className="pt-3 border-t border-slate-200 space-y-2">
-                  <label className="text-xs text-slate-600 font-medium flex items-center gap-1.5 block">
-                    <ImageIcon className="w-3.5 h-3.5 text-slate-900" />
-                    Or Upload Custom Background
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <label className="flex-1 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 transition-all rounded-lg px-3 py-2 text-xs text-slate-600 hover:text-slate-800 cursor-pointer text-center font-medium shadow-xs">
-                      <span className="flex items-center justify-center gap-2">
-                        <ImageIcon className="w-3.5 h-3.5" />
-                        Choose Table Image
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={handleBackgroundUpload}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
-                  {collageSettings.backgroundType === 'image' && collageSettings.backgroundImageUrl && (
-                    <div className="flex items-center justify-between text-[11px] bg-slate-50 border border-slate-200 p-2 rounded-lg animate-fade-in">
-                      <span className="text-slate-600 font-medium truncate max-w-[180px]">Custom Image Active</span>
-                      <button
-                        onClick={() => onUpdateCollageSettings({ backgroundType: 'texture', backgroundTexture: 'concrete' })}
-                        className="text-red-500 hover:text-red-400 font-bold transition-colors cursor-pointer"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-              </div>
-            )}
-          </div>
-        )}
 
       </div>
 

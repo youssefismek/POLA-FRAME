@@ -10,7 +10,7 @@ Free web app that turns photos into retro instant prints: vintage film filters, 
 | `/editor/` | `editor/index.html` → `src/` | The React photo editor |
 | `/editor/?mode=mockups` | `editor/index.html` → `src/` | Photographic mockup editor |
 
-The legacy collage implementation is retained internally for possible future templates. Old collage URLs open Mockups instead.
+The retired collage implementation has been removed. Old collage URLs still open Mockups instead.
 
 ## Run locally
 

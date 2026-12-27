@@ -1,127 +1,35 @@
 import { LegalLinks } from './LegalLinks';
 import React, { useRef, useState } from 'react';
-import { PolaroidCard as PolaroidCardType, CollageSettings } from '../types';
+import { PolaroidCard as PolaroidCardType } from '../types';
 import { PolaroidCard } from './PolaroidCard';
-import { COLLAGE_BACKGROUNDS } from '../data/filters';
-import { MOCKUP_PRESETS } from '../data/mockups';
-import { Upload, Plus, Trash2, ArrowUp, ArrowDown, RotateCw, ZoomIn, Info } from 'lucide-react';
+import { Upload } from 'lucide-react';
 
 interface WorkspaceProps {
-  mode: 'single' | 'collage';
-  cards: PolaroidCardType[];
-  selectedCardId: string | null;
-  collageSettings: CollageSettings;
-  onSelectCard: (id: string) => void;
-  onAddCard: (file: File) => void;
-  onDeleteCard: (id: string) => void;
-  onUpdateCardLayout: (id: string, layout: { x?: number; y?: number; rotation?: number; scale?: number }) => void;
-  onUpdateCardLayers: (id: string, action: 'front' | 'back' | 'up' | 'down') => void;
+  card: PolaroidCardType | null;
   onUploadSingleImage: (file: File) => void;
-  onReplaceCardImage?: (id: string, file: File) => void;
 }
 
-export const Workspace: React.FC<WorkspaceProps> = ({
-  mode,
-  cards,
-  selectedCardId,
-  collageSettings,
-  onSelectCard,
-  onAddCard,
-  onDeleteCard,
-  onUpdateCardLayout,
-  onUpdateCardLayers,
-  onUploadSingleImage,
-  onReplaceCardImage,
-}) => {
+export const Workspace: React.FC<WorkspaceProps> = ({ card, onUploadSingleImage }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const replaceFileInputRef = useRef<HTMLInputElement>(null);
-  const boardRef = useRef<HTMLDivElement>(null);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
 
-  const selectedCard = cards.find(c => c.id === selectedCardId) || cards[0];
-
-  // Drag and drop handlers
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDraggingOver(true);
   };
-
-  const handleDragLeave = () => {
-    setIsDraggingOver(false);
-  };
-
+  const handleDragLeave = () => setIsDraggingOver(false);
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDraggingOver(false);
-
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const file = e.dataTransfer.files[0];
-        if (mode === 'single') {
-          onUploadSingleImage(file);
-        } else {
-          onAddCard(file);
-        }
-    }
+    const file = e.dataTransfer.files[0];
+    if (file) onUploadSingleImage(file);
   };
-
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      if (mode === 'single') {
-        onUploadSingleImage(file);
-      } else {
-        onAddCard(file);
-      }
-      e.target.value = "";
-    }
+    const file = e.target.files?.[0];
+    if (file) onUploadSingleImage(file);
+    e.target.value = '';
   };
-
-  const triggerFileInput = () => {
-    fileInputRef.current?.click();
-  };
-
-  // Get active background styling for Collage mode
-  const getCollageBgStyle = (): React.CSSProperties => {
-    if (collageSettings.backgroundType === 'color') {
-      return { backgroundColor: collageSettings.backgroundColor };
-    } else if (collageSettings.backgroundType === 'texture') {
-      const preset = COLLAGE_BACKGROUNDS.find(b => b.id === collageSettings.backgroundTexture);
-      if (preset && preset.style) {
-        return preset.style;
-      }
-      return { backgroundColor: '#141517' };
-    } else if (collageSettings.backgroundType === 'image' && collageSettings.backgroundImageUrl) {
-      return {
-        backgroundImage: `url(${collageSettings.backgroundImageUrl})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      };
-    }
-    return { backgroundColor: '#141517' };
-  };
-
-  const getCollageBgClass = (): string => {
-    if (collageSettings.backgroundType === 'texture') {
-      const preset = COLLAGE_BACKGROUNDS.find(b => b.id === collageSettings.backgroundTexture);
-      if (preset && preset.bgClass) {
-        return preset.bgClass;
-      }
-    }
-    return '';
-  };
-
-  // Compute collage board aspect ratio class
-  const getBoardAspectRatioClass = () => {
-    switch (collageSettings.aspectRatio) {
-      case '4:3':
-        return 'aspect-[4/3]';
-      case '1:1':
-        return 'aspect-square';
-      case '16:9':
-      default:
-        return 'aspect-[16/9]';
-    }
-  };
+  const triggerFileInput = () => fileInputRef.current?.click();
 
   return (
     <div 
@@ -149,10 +57,8 @@ export const Workspace: React.FC<WorkspaceProps> = ({
         </div>
       )}
 
-      {mode === 'single' ? (
-        /* ================= SINGLE POLAROID MODE ================= */
         <div className="w-full max-w-2xl flex flex-col items-center justify-center py-6 my-auto shrink-0">
-          {cards.length === 0 ? (
+          {!card ? (
             /* Upload Placeholder - 90s brutalist retro */
             <button
               onClick={triggerFileInput}
@@ -173,7 +79,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
             /* Active Polaroid Render */
             <div className="w-full flex flex-col items-center gap-6">
               <div className="relative w-full max-w-[412px] p-4">
-                <PolaroidCard card={selectedCard} isSelected={true} />
+                <PolaroidCard card={card} />
               </div>
               <button onClick={triggerFileInput} className="replace-photo-button">
                 <Upload className="w-4 h-4" />
@@ -182,208 +88,6 @@ export const Workspace: React.FC<WorkspaceProps> = ({
             </div>
           )}
         </div>
-      ) : (
-        /* ================= COLLAGE PACK MODE ================= */
-        <div className="w-full max-w-5xl flex flex-col gap-4 my-auto shrink-0">
-          
-          {/* Collage Toolbar - Grey 90s system control bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#efede5] border-3 border-black p-3 md:p-4 rounded-none shadow-md">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={triggerFileInput}
-                className="flex items-center gap-2 bg-[#ead3a0] hover:bg-[#dfe6d5] text-black font-extrabold text-xs px-4 md:px-5 py-2 md:py-2.5 rounded-none border-2 border-black brutal-shadow transition-all cursor-pointer uppercase tracking-wider font-pixel"
-              >
-                <Plus className="w-4 h-4 text-black" />
-                Add Photo Card
-              </button>
-              {cards.length > 0 && (
-                <span className="text-black font-mono text-[11px] uppercase tracking-wider font-bold bg-white px-2.5 py-1 border-2 border-black shadow-sm">
-                  {cards.length} Card{cards.length > 1 ? 's' : ''}
-                </span>
-              )}
-            </div>
-
-            {/* Quick Selected Card Action Bar */}
-            {selectedCardId && (
-              <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 md:p-2 rounded-none border-2 border-black animate-fade-in text-xs text-black shadow-sm">
-                <span className="px-1.5 font-pixel text-[11px] md:text-[13px] text-black border-r-2 border-black mr-1 uppercase font-bold">
-                  Card:
-                </span>
-                
-                {/* Replace Photo trigger */}
-                {onReplaceCardImage && (
-                  <>
-                    <button
-                      onClick={() => replaceFileInputRef.current?.click()}
-                      title="Replace Selected Photo"
-                      className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer flex items-center gap-1 text-[10px] md:text-[11px] font-bold"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Replace</span>
-                    </button>
-                    <input
-                      type="file"
-                      ref={replaceFileInputRef}
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files.length > 0) {
-                          onReplaceCardImage(selectedCardId, e.target.files[0]);
-                          e.target.value = "";
-                        }
-                      }}
-                      className="hidden"
-                    />
-                    <div className="w-[1px] h-4 bg-slate-300 mx-1" />
-                  </>
-                )}
-                
-                {/* Rotate slider/trigger */}
-                <button
-                  onClick={() => {
-                    const activeCard = cards.find(c => c.id === selectedCardId);
-                    if (activeCard) {
-                      onUpdateCardLayout(selectedCardId, { rotation: (activeCard.rotation + 15) % 360 });
-                    }
-                  }}
-                  title="Rotate 15° Right"
-                  className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
-                >
-                  <RotateCw className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Scale buttons */}
-                <button
-                  onClick={() => {
-                    const activeCard = cards.find(c => c.id === selectedCardId);
-                    if (activeCard) {
-                      onUpdateCardLayout(selectedCardId, { scale: Math.min(1.5, activeCard.scale + 0.1) });
-                    }
-                  }}
-                  title="Scale Up"
-                  className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
-                >
-                  <ZoomIn className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Order triggers */}
-                <button
-                  onClick={() => onUpdateCardLayers(selectedCardId, 'up')}
-                  title="Bring Forward"
-                  className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
-                >
-                  <ArrowUp className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => onUpdateCardLayers(selectedCardId, 'down')}
-                  title="Send Backward"
-                  className="p-1 hover:bg-[#ead3a0] hover:text-black border-2 border-transparent hover:border-black rounded-none transition-all cursor-pointer"
-                >
-                  <ArrowDown className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Delete button */}
-                <button
-                  onClick={() => onDeleteCard(selectedCardId)}
-                  title="Delete Card"
-                  className="p-1 hover:bg-red-500 hover:text-white border-2 border-transparent hover:border-black rounded-none text-red-500 transition-all ml-1 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {cards.length === 0 ? (
-            /* Collage Empty State - standalone beautiful 90s OS box */
-            <div className="w-full flex items-center justify-center py-8">
-              <div className="bg-[#efede5] p-5 md:p-6 rounded-none border-[3px] border-black brutal-shadow w-full max-w-sm flex flex-col items-center">
-                <div className="w-full bg-[#294d39] text-white text-xs px-2 py-1 font-retro tracking-wide flex justify-between items-center mb-4 select-none">
-                  <span>Your collage</span>
-
-                </div>
-                <button
-                  onClick={triggerFileInput}
-                  className="group flex flex-col items-center cursor-pointer text-center"
-                >
-                  <div className="w-16 h-16 rounded-none bg-white border-2 border-black group-hover:bg-[#ead3a0] group-hover:text-black flex items-center justify-center text-black transition-all duration-100 mb-4 shadow-sm">
-                    <Plus className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-black font-pixel text-[15px] md:text-[17px] uppercase tracking-wide font-bold">Start Your Photo Pack</h3>
-                  <p className="text-black text-xs font-mono mt-2 leading-relaxed max-w-xs">
-                    Choose a photo to start arranging your collage.
-                  </p>
-                </button>
-              </div>
-            </div>
-          ) : (
-            /* Collage Tabletop Board */
-            <div 
-              id="collage-board"
-              ref={boardRef}
-              style={{ ...getCollageBgStyle(), containerType: 'inline-size' }}
-              className={`
-                w-full rounded-none relative shadow-xl border-3 border-black overflow-hidden select-none transition-all duration-300 brutal-shadow
-                ${getBoardAspectRatioClass()}
-                ${getCollageBgClass()}
-              `}
-            >
-              {/* Texture mesh filter if concrete/cork */}
-              {collageSettings.backgroundType === 'texture' && collageSettings.backgroundTexture === 'concrete' && (
-                <div className="absolute inset-0 pointer-events-none opacity-20 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
-              )}
-
-              {/* Mockup HTML Text Overlay */}
-              {(() => {
-                const activeMockup = collageSettings.mockupId 
-                  ? MOCKUP_PRESETS.find(m => m.id === collageSettings.mockupId) 
-                  : null;
-                if (activeMockup && activeMockup.textOverlay) {
-                  return (
-                    <div 
-                      style={{
-                        position: 'absolute',
-                        left: `${activeMockup.textOverlay.x}%`,
-                        top: `${activeMockup.textOverlay.y}%`,
-                        transform: `translate(-50%, -50%) rotate(${activeMockup.textOverlay.rotation || 0}deg)`,
-                        fontFamily: activeMockup.textOverlay.fontFamily,
-                        fontSize: `${activeMockup.textOverlay.fontSize / 10}cqw`,
-                        color: activeMockup.textOverlay.color,
-                        textAlign: activeMockup.textOverlay.align as any,
-                        fontWeight: 'bold',
-                        lineHeight: 1.15,
-                        whiteSpace: 'pre-line',
-                        pointerEvents: 'none',
-                        zIndex: 0,
-                      }}
-                    >
-                      {activeMockup.textOverlay.text}
-                    </div>
-                  );
-                }
-                return null;
-              })()}
-
-              {/* Scatter Polaroid Cards */}
-              {cards.map((card) => (
-                <PolaroidCard
-                  key={card.id}
-                  card={card}
-                  isSelected={card.id === selectedCardId}
-                  isCollageMode={true}
-                  onSelect={() => onSelectCard(card.id)}
-                  onUpdateLayout={(layout) => onUpdateCardLayout(card.id, layout)}
-                />
-              ))}
-            </div>
-          )}
-
-          {/* Tabletop footer instructions */}
-          <div className="flex items-center gap-2 justify-center text-white text-[10px] md:text-[12px] font-mono font-bold bg-black/40 px-3 py-2 border-2 border-black/10 text-center">
-            <Info className="w-4 h-4 text-[#ead3a0] shrink-0" />
-            <span>DRAG CARDS TO REPOSITION • CLICK CARD TO EDIT • DOUBLE EXPOSURE & TINTS SUPPORTED</span>
-          </div>
-        </div>
-      )}
       <LegalLinks />
     </div>
   );

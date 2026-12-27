@@ -210,11 +210,3 @@ export const MARKER_COLORS = [
   { id: '#d97706', name: 'Metallic Gold', border: 'border-amber-600' },
   { id: '#047857', name: 'Forest Green', border: 'border-emerald-700' },
 ];
-
-export const COLLAGE_BACKGROUNDS = [
-  { id: 'none', name: 'Solid Color', type: 'color', value: '#121316' },
-  { id: 'concrete', name: 'Studio Concrete', type: 'texture', bgClass: 'bg-[#1e2024]', overlayClass: 'opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]' },
-  { id: 'wood', name: 'Warm Walnut Wood', type: 'texture', style: { backgroundColor: '#2d1e18', backgroundImage: 'radial-gradient(rgba(255,255,255,0.05) 1px, transparent 0), linear-gradient(0deg, rgba(0,0,0,0.15) 50%, transparent 50%)', backgroundSize: '100px 100px, 100% 40px' } },
-  { id: 'linen', name: 'Cozy Linen', type: 'texture', style: { backgroundColor: '#f5f5f4', backgroundImage: 'linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 0), linear-gradient(rgba(0,0,0,0.03) 1px, transparent 0)', backgroundSize: '20px 20px' } },
-  { id: 'cork', name: 'Cork Pinboard', type: 'texture', style: { backgroundColor: '#bc8f8f', backgroundImage: 'radial-gradient(#a0522d 15%, transparent 16%), radial-gradient(#a0522d 15%, transparent 16%)', backgroundSize: '10px 10px', backgroundPosition: '0 0, 5px 5px' } },
-];

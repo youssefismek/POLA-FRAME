@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { 
   FilterSettings, 
   FrameSettings, 
-  CollageSettings, 
   PolaroidCard as PolaroidCardType 
 } from './types';
 import { 
@@ -10,7 +9,6 @@ import {
   DEFAULT_FRAME_SETTINGS,
   FILTER_PRESETS
 } from './data/filters';
-import { MOCKUP_PRESETS } from './data/mockups';
 import { Header } from './components/Header';
 import { MockupWorkspace } from './components/MockupWorkspace';
 import { renderPhotoMockup, type PhotoMockup } from './utils/mockupRenderer';
@@ -18,9 +16,9 @@ import { DEFAULT_BIRTHDAY_SETTINGS, type BirthdaySettings } from './utils/birthd
 import { DENIM_MOCKUP, PHOTO_MOCKUPS } from './data/photoMockups';
 import { Sidebar } from './components/Sidebar';
 import { Workspace } from './components/Workspace';
-import { renderPolaroidToCanvas, renderCollageToCanvas, loadImage } from './utils/canvasRenderer';
+import { renderPolaroidToCanvas, loadImage } from './utils/canvasRenderer';
 import { loadLocalImage, reportImageError } from './utils/localImage';
-import { Camera, Image as ImageIcon, Sparkles, Upload, Sliders, Compass, Type, Layout, X } from 'lucide-react';
+import { Image as ImageIcon, Sparkles, Sliders, Compass, Type, X } from 'lucide-react';
 
 let cardCounter = 0;
 const nextCardId = () => `card-${Date.now()}-${++cardCounter}`;
@@ -60,15 +58,11 @@ function sampleMockupCards(template:PhotoMockup): PolaroidCardType[] {
   return template.slots.map((_,i)=>{ const sample=SAMPLE_PHOTOS[i%SAMPLE_PHOTOS.length]; return ({
     id:nextCardId(), imageUrl:sample.url, originalWidth:627, originalHeight:627,
     filter:{...DEFAULT_FILTER_SETTINGS},frame:{...DEFAULT_FRAME_SETTINGS,caption:'',showDate:false,dateText:getFormattedCurrentDate(),aspectRatio:'4:5'},
-    x:50,y:50,rotation:0,scale:1,zIndex:i
   }); });
 }
 
 export default function App() {
-  const [mode, setMode] = useState<'single' | 'collage'>('single');
   const [singleCard, setSingleCard] = useState<PolaroidCardType | null>(null);
-  const [collageCards, setCollageCards] = useState<PolaroidCardType[]>([]);
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isMockup, setIsMockup] = useState(()=>['mockups','collage'].includes(new URLSearchParams(window.location.search).get('mode')??''));
   const [mockupId,setMockupId]=useState(()=> {
@@ -117,56 +111,29 @@ export default function App() {
   const [activeMobileSection, setActiveMobileSection] = useState<string | null>(null);
   const [isMobileAdjusting, setIsMobileAdjusting] = useState(false);
 
-  // Collage canvas default settings
-  const [collageSettings, setCollageSettings] = useState<CollageSettings>({
-    backgroundType: 'texture',
-    backgroundColor: '#121316',
-    backgroundTexture: 'concrete',
-    backgroundImageUrl: null,
-    aspectRatio: '16:9',
-  });
-
-  // Keep track of the active card list based on current view mode
-  const activeCards = mode === 'single' 
-    ? (singleCard ? [singleCard] : []) 
-    : collageCards;
-
-  // Keep selection valid when switching modes or removing a card.
-  useEffect(() => {
-    const next = mode === 'single' ? singleCard?.id ?? null
-      : collageCards.some(card => card.id === selectedCardId) ? selectedCardId : collageCards[0]?.id ?? null;
-    if (next !== selectedCardId) setSelectedCardId(next);
-  }, [mode, singleCard, collageCards, selectedCardId]);
+  const activeCards = singleCard ? [singleCard] : [];
+  const selectedCardId = singleCard?.id ?? null;
 
   // Release replaced/deleted uploads, but keep URLs alive until an export finishes.
   const previousUrls = useRef(new Set<string>());
   useEffect(() => {
     if (isExporting) return;
     const current = new Set<string>();
-    for (const card of [singleCard, ...collageCards, ...Object.values(mockupDrafts).flat()]) {
+    for (const card of [singleCard, ...Object.values(mockupDrafts).flat()]) {
       for (const url of [card?.imageUrl, card?.imageUrl2]) {
         if (url?.startsWith('blob:')) current.add(url);
       }
     }
-    if (collageSettings.backgroundImageUrl?.startsWith('blob:')) current.add(collageSettings.backgroundImageUrl);
     for (const url of previousUrls.current) if (!current.has(url)) URL.revokeObjectURL(url);
     previousUrls.current = current;
-  }, [singleCard, collageCards, mockupDrafts, collageSettings.backgroundImageUrl, isExporting]);
+  }, [singleCard, mockupDrafts, isExporting]);
 
   const landingFilter = FILTER_PRESETS.find(preset=>preset.id===new URLSearchParams(window.location.search).get('filter'));
   const makeCard = (id: string, imageUrl: string, width: number, height: number, captionText?: string): PolaroidCardType => ({
     id, imageUrl, originalWidth: width, originalHeight: height,
-    filter: { ...DEFAULT_FILTER_SETTINGS, ...(mode==='single' ? landingFilter?.settings : undefined) },
+    filter: { ...DEFAULT_FILTER_SETTINGS, ...landingFilter?.settings },
     frame: { ...DEFAULT_FRAME_SETTINGS, caption: captionText ?? DEFAULT_FRAME_SETTINGS.caption, dateText: getFormattedCurrentDate() },
-    x: 50, y: 50, rotation: -4 + Math.random() * 8, scale: 1, zIndex: 1,
   });
-
-  const addCollageCard = (card: PolaroidCardType) => {
-    card.x = 25 + Math.random() * 50;
-    card.y = 25 + Math.random() * 50;
-    setCollageCards(prev => [...prev, { ...card, zIndex: Math.max(0, ...prev.map(c => c.zIndex)) + 1 }]);
-    setSelectedCardId(card.id);
-  };
 
   const handleUploadSingleImage = async (file: File) => {
     try {
@@ -177,174 +144,32 @@ export default function App() {
     } catch (error) { reportImageError(error); }
   };
 
-  const handleAddCollageCard = async (file: File) => {
-    try {
-      const { url, width, height } = await loadLocalImage(file);
-      addCollageCard(makeCard(nextCardId(), url, width, height));
-    } catch (error) { reportImageError(error); }
-  };
-
   const handleLoadSample = async (sampleIndex: number) => {
     const sample = SAMPLE_PHOTOS[sampleIndex];
     try {
       const img = await loadImage(sample.url);
-      const card = makeCard(mode === 'single' ? 'single-polaroid' : nextCardId(), sample.url, img.naturalWidth, img.naturalHeight, sample.caption);
-      if (mode === 'single') setSingleCard(card); else addCollageCard(card);
+      const card = makeCard('single-polaroid', sample.url, img.naturalWidth, img.naturalHeight, sample.caption);
+      setSingleCard(card);
     } catch { reportImageError(new Error('The sample could not load. Try uploading a photo instead.')); }
   };
 
-  // 3. Card Modification Triggers
-  const handleLoadMockup = async (presetId: string) => {
-    const mockup = MOCKUP_PRESETS.find(m => m.id === presetId);
-    if (!mockup) return;
-
-    if (collageCards.length && !confirm('Replace the current collage with this template?')) return;
-    setIsExporting(true);
-
-    try {
-      const loadedCards = await Promise.all(
-        mockup.cards.map(async (cardTemplate, index) => {
-          const cardId = nextCardId();
-          const image = await loadImage(cardTemplate.defaultImageUrl);
-          
-          const filterSettings = {
-            ...DEFAULT_FILTER_SETTINGS,
-            ...(cardTemplate.presetName ? FILTER_PRESETS.find(p => p.id === cardTemplate.presetName)?.settings : {})
-          };
-
-          return {
-            id: cardId,
-            imageUrl: cardTemplate.defaultImageUrl,
-            originalWidth: image.naturalWidth,
-            originalHeight: image.naturalHeight,
-            filter: filterSettings,
-            frame: {
-              ...DEFAULT_FRAME_SETTINGS,
-              caption: cardTemplate.caption,
-              style: cardTemplate.style,
-              dateText: getFormattedCurrentDate(),
-            },
-            x: cardTemplate.x,
-            y: cardTemplate.y,
-            rotation: cardTemplate.rotation,
-            scale: cardTemplate.scale,
-            zIndex: cardTemplate.zIndex,
-          };
-        })
-      );
-
-      if (mockup.backgroundImageUrl) await loadImage(mockup.backgroundImageUrl);
-      setMode('collage');
-      setCollageCards(loadedCards);
-      setCollageSettings({
-        backgroundType: mockup.backgroundType,
-        backgroundColor: mockup.backgroundColor,
-        backgroundTexture: mockup.backgroundTexture,
-        backgroundImageUrl: mockup.backgroundImageUrl,
-        aspectRatio: mockup.aspectRatio,
-        mockupId: mockup.id,
-      });
-
-      if (loadedCards.length > 0) {
-        setSelectedCardId(loadedCards[loadedCards.length - 1].id);
-      }
-    } catch (err) {
-      console.error('Failed to load mockup templates:', err);
-      reportImageError(new Error('The collage template could not load. Your existing work has not been changed.'));
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const handleReplaceCardImage = async (id: string, file: File) => {
-    try {
-      const { url, width, height } = await loadLocalImage(file);
-      const update = { imageUrl: url, originalWidth: width, originalHeight: height };
-      if (id === 'single-polaroid') setSingleCard(prev => prev ? { ...prev, ...update } : prev);
-      else setCollageCards(prev => prev.map(c => c.id === id ? { ...c, ...update } : c));
-    } catch (error) { reportImageError(error); }
-  };
-
   const handleUpdateCardFilter = (id: string, filterUpdate: Partial<FilterSettings>) => {
-    if (mode === 'single' && singleCard) {
-      setSingleCard({
-        ...singleCard,
-        filter: { ...singleCard.filter, ...filterUpdate }
-      });
-    } else {
-      setCollageCards(prev => prev.map(c => c.id === id ? { ...c, filter: { ...c.filter, ...filterUpdate } } : c));
-    }
+    setSingleCard(prev => prev?.id === id ? { ...prev, filter: { ...prev.filter, ...filterUpdate } } : prev);
   };
 
   const handleUpdateCardFrame = (id: string, frameUpdate: Partial<FrameSettings>) => {
-    if (mode === 'single' && singleCard) {
-      setSingleCard({
-        ...singleCard,
-        frame: { ...singleCard.frame, ...frameUpdate }
-      });
-    } else {
-      setCollageCards(prev => prev.map(c => c.id === id ? { ...c, frame: { ...c.frame, ...frameUpdate } } : c));
-    }
-  };
-
-  const handleUpdateCardLayout = (id: string, layoutUpdate: { x?: number; y?: number; rotation?: number; scale?: number }) => {
-    if (mode === 'single' && singleCard) {
-      setSingleCard({ ...singleCard, ...layoutUpdate });
-    } else {
-      setCollageCards(prev => prev.map(c => c.id === id ? { ...c, ...layoutUpdate } : c));
-    }
+    setSingleCard(prev => prev?.id === id ? { ...prev, frame: { ...prev.frame, ...frameUpdate } } : prev);
   };
 
   const handleUpdateCardDoubleExposure = (
-    id: string, 
-    update: { 
-      doubleExposureEnabled?: boolean; 
-      imageUrl2?: string; 
-      image1Opacity?: number; 
-      image2Opacity?: number; 
-      image1Gamma?: number; 
-      image2Gamma?: number; 
-    }
+    id: string,
+    update: { doubleExposureEnabled?: boolean; imageUrl2?: string; image1Opacity?: number;
+      image2Opacity?: number; image1Gamma?: number; image2Gamma?: number; }
   ) => {
-    if (mode === 'single' && singleCard) {
-      setSingleCard({
-        ...singleCard,
-        ...update
-      });
-    } else {
-      setCollageCards(prev => prev.map(c => c.id === id ? { ...c, ...update } : c));
-    }
+    setSingleCard(prev => prev?.id === id ? { ...prev, ...update } : prev);
   };
 
-  const handleUpdateCardLayers = (id: string, action: 'front' | 'back' | 'up' | 'down') => {
-    setCollageCards(prev => {
-      const sorted = [...prev].sort((a, b) => a.zIndex - b.zIndex);
-      const index = sorted.findIndex(c => c.id === id);
-      if (index < 0) return prev;
-      const destination = action === 'front' ? sorted.length - 1 : action === 'back' ? 0
-        : Math.max(0, Math.min(sorted.length - 1, index + (action === 'up' ? 1 : -1)));
-      const [card] = sorted.splice(index, 1);
-      sorted.splice(destination, 0, card);
-      return sorted.map((c, i) => ({ ...c, zIndex: i + 1 }));
-    });
-  };
-
-  const handleDeleteCard = (id: string) => {
-    if (mode === 'single') {
-      setSingleCard(null);
-      setSelectedCardId(null);
-    } else {
-      setCollageCards(prev => prev.filter(c => c.id !== id));
-      if (selectedCardId === id) {
-        setSelectedCardId(null);
-      }
-    }
-  };
-
-  const editedPhotos = [
-    ...(singleCard ? [{card:singleCard,label:'Single photo'}] : []),
-    ...collageCards.map((card,i)=>({card,label:'Collage photo '+(i+1)}))
-  ];
+  const editedPhotos = singleCard ? [{card:singleCard,label:'Single photo'}] : [];
   const copyMockupCard = (card:PolaroidCardType):PolaroidCardType => ({...card,id:nextCardId(),filter:{...card.filter},frame:{...card.frame,aspectRatio:'4:5'}});
   const selectMockup=(template:PhotoMockup)=>{
     if(template.id===activeMockup.id) return;
@@ -377,12 +202,7 @@ export default function App() {
   const handleReset = () => {
     if (!confirm(isMockup ? 'Reset this mockup to its example photos?' : 'Clear the current work? This cannot be undone.')) return;
     if (isMockup) { setMockupSlots(sampleMockupCards(activeMockup)); if(activeMockup.birthday)setBirthdaySettings(DEFAULT_BIRTHDAY_SETTINGS); setSelectedMockupSlot(0); return; }
-    if (mode === 'single') {
-      setSingleCard(null);
-    } else {
-      setCollageCards([]);
-      setSelectedCardId(null);
-    }
+    setSingleCard(null);
   };
 
   // 5. HD Canvas Download Export action
@@ -400,12 +220,11 @@ export default function App() {
       if (isMockup && mockupResult?.canvas) {
         canvas = mockupResult.canvas;
         filename = `stilltape-${activeMockup.id}${sceneSettings?'-'+sceneSettings.age:''}-${Date.now()}.png`;
-      } else if (mode === 'single' && singleCard) {
+      } else if (singleCard) {
         canvas = await renderPolaroidToCanvas(singleCard, 1600); // Super crisp 1600px print width
         filename = `stilltape-print-${Date.now()}.png`;
       } else {
-        canvas = await renderCollageToCanvas(collageCards, collageSettings, 2400); // 2400px ultra high-res tabletop
-        filename = `stilltape-collage-${Date.now()}.png`;
+        throw new Error('No photo available for export');
       }
 
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -453,7 +272,6 @@ export default function App() {
             return;
           }
           setIsMockup(false);
-          setMode('single');
         }}
         onExport={handleExport}
         isExporting={isExporting}
@@ -470,12 +288,12 @@ export default function App() {
         busy={mockupBusy} error={mockupError}
         selectedSlot={selectedMockupSlot} onSelectSlot={setSelectedMockupSlot}
         onUpload={handleMockupUpload} onChoose={(index,card)=>{chooseMockupPhoto(index,card);setSelectedMockupSlot(index)}}
-        editor={<Sidebar mode="single" cards={mockupSlots} selectedCardId={mockupSlots[selectedMockupSlot]?.id ?? null}
-          collageSettings={collageSettings} mockupSlotName={(activeMockup.slots[selectedMockupSlot]?.label??'Photo')} mockupCaptionHidden={!activeMockup.slots[selectedMockupSlot]?.caption}
+        editor={<Sidebar cards={mockupSlots} selectedCardId={mockupSlots[selectedMockupSlot]?.id ?? null}
+          mockupSlotName={(activeMockup.slots[selectedMockupSlot]?.label??'Photo')} mockupCaptionHidden={!activeMockup.slots[selectedMockupSlot]?.caption}
           onUpdateCardFilter={(id,filter)=>updateMockupCard(id,card=>({...card,filter:{...card.filter,...filter}}))}
           onUpdateCardFrame={(id,frame)=>updateMockupCard(id,card=>({...card,frame:{...card.frame,...frame}}))}
           onUpdateCardDoubleExposure={(id,update)=>updateMockupCard(id,card=>({...card,...update}))}
-          onUpdateCardLayout={()=>{}} onUpdateCollageSettings={()=>{}} onDeleteCard={()=>{}} />}
+          />}
         onImport={()=>fillMockup(editedPhotos.map(p=>p.card))}
         onRetry={()=>{setMockupResult(null);setMockupRetry(n=>n+1)}}
       /> : <>
@@ -501,9 +319,6 @@ export default function App() {
                     if (val.startsWith('sample-')) {
                       const idx = parseInt(val.split('-')[1]);
                       handleLoadSample(idx);
-                    } else if (val.startsWith('mockup-')) {
-                      const id = val.split('mockup-')[1];
-                      handleLoadMockup(id);
                     }
                     e.target.value = ""; // Reset after selection
                   }}
@@ -518,15 +333,6 @@ export default function App() {
                       </option>
                     ))}
                   </optgroup>
-                  {mode === 'collage' && (
-                    <optgroup label="Mockup Template Scenes">
-                      {MOCKUP_PRESETS.map((mockup) => (
-                        <option key={mockup.id} value={`mockup-${mockup.id}`}>
-                          {mockup.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
                 </select>
               </div>
 
@@ -550,60 +356,22 @@ export default function App() {
                   </div>
                 </div>
                 
-                {mode === 'collage' && (
-                  <div className="pt-2.5 border-t border-black/10">
-                    <p className="text-xs text-black font-pixel uppercase tracking-widest text-[14px] font-bold">
-                      Or start with a collage template
-                    </p>
-                    <div className="flex items-center justify-center gap-2.5 mt-1.5 flex-wrap">
-                      {MOCKUP_PRESETS.map((mockup) => (
-                        <button
-                          key={mockup.id}
-                          onClick={() => handleLoadMockup(mockup.id)}
-                          className="px-3 py-1.5 bg-[#d7dfd0] hover:bg-[#e0e7d9] text-[11px] font-black text-black transition-all cursor-pointer flex items-center gap-1.5 border-2 border-black brutal-shadow"
-                        >
-                          <ImageIcon className="w-3.5 h-3.5 text-black" />
-                          {mockup.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             </>
           )}
 
           {/* Interactive Workspace */}
-          <Workspace
-            mode={mode}
-            cards={activeCards}
-            selectedCardId={selectedCardId}
-            collageSettings={collageSettings}
-            onSelectCard={setSelectedCardId}
-            onAddCard={handleAddCollageCard}
-            onDeleteCard={handleDeleteCard}
-            onUpdateCardLayout={handleUpdateCardLayout}
-            onUpdateCardLayers={handleUpdateCardLayers}
-            onUploadSingleImage={handleUploadSingleImage}
-            onReplaceCardImage={handleReplaceCardImage}
-          />
+          <Workspace card={singleCard} onUploadSingleImage={handleUploadSingleImage} />
         </div>
 
         {/* Settings panel sidebar (Desktop only) */}
         <div className="hidden lg:block h-full w-[380px] shrink-0 min-h-0">
           <Sidebar
-            mode={mode}
             cards={activeCards}
             selectedCardId={selectedCardId}
-            collageSettings={collageSettings}
             onUpdateCardFilter={handleUpdateCardFilter}
             onUpdateCardFrame={handleUpdateCardFrame}
-            onUpdateCardLayout={handleUpdateCardLayout}
             onUpdateCardDoubleExposure={handleUpdateCardDoubleExposure}
-            onUpdateCollageSettings={(updated) => setCollageSettings(prev => ({ ...prev, ...updated }))}
-            onDeleteCard={handleDeleteCard}
-            onLoadMockup={handleLoadMockup}
-            onReplaceCardImage={handleReplaceCardImage}
           />
         </div>
       </div>
@@ -613,20 +381,13 @@ export default function App() {
       {/* Floating settings panel for mobile view (all editor modes) */}
       {(isMockup || activeCards.length > 0) && (
         <Sidebar
-          mode={isMockup ? 'single' : mode}
           cards={isMockup ? mockupSlots : activeCards}
           selectedCardId={isMockup ? mockupSlots[selectedMockupSlot]?.id ?? null : selectedCardId}
           mockupSlotName={isMockup ? (activeMockup.slots[selectedMockupSlot]?.label??'Photo') : undefined}
           mockupCaptionHidden={isMockup && !activeMockup.slots[selectedMockupSlot]?.caption}
-          collageSettings={collageSettings}
           onUpdateCardFilter={isMockup ? (id,filter)=>updateMockupCard(id,card=>({...card,filter:{...card.filter,...filter}})) : handleUpdateCardFilter}
           onUpdateCardFrame={isMockup ? (id,frame)=>updateMockupCard(id,card=>({...card,frame:{...card.frame,...frame}})) : handleUpdateCardFrame}
-          onUpdateCardLayout={handleUpdateCardLayout}
           onUpdateCardDoubleExposure={isMockup ? (id,update)=>updateMockupCard(id,card=>({...card,...update})) : handleUpdateCardDoubleExposure}
-          onUpdateCollageSettings={(updated) => setCollageSettings(prev => ({ ...prev, ...updated }))}
-          onDeleteCard={handleDeleteCard}
-          onLoadMockup={handleLoadMockup}
-          onReplaceCardImage={handleReplaceCardImage}
           isMobileView={true}
           activeMobileSection={activeMobileSection}
           onCloseMobileSection={() => {
@@ -680,7 +441,6 @@ export default function App() {
                 { id: 'frame', label: 'Borders & Paper', icon: <Compass className="w-5 h-5 text-white" /> },
                 { id: 'caption', label: 'Caption', icon: <Type className="w-5 h-5 text-white" /> },
                 { id: 'doubleExposure', label: 'Double exposure', icon: <ImageIcon className="w-5 h-5 text-[#eab6a0]" /> },
-                ...(!isMockup && mode === 'collage' ? [{ id: 'collage', label: 'Canvas Background', icon: <Layout className="w-5 h-5 text-white" /> }] : []),
               ].map((cat) => (
                 <button
                   key={cat.id}

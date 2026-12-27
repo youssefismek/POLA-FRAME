@@ -45,19 +45,4 @@ export interface PolaroidCard {
   originalHeight: number;
   filter: FilterSettings;
   frame: FrameSettings;
-  // Layout values for Collage mode
-  x: number; // Percentage of workspace width (0 to 100)
-  y: number; // Percentage of workspace height (0 to 100)
-  rotation: number; // Degrees (-180 to 180)
-  scale: number; // Scale factor (0.5 to 1.5)
-  zIndex: number;
-}
-
-export interface CollageSettings {
-  backgroundType: 'color' | 'texture' | 'image';
-  backgroundColor: string;
-  backgroundTexture: 'wood' | 'concrete' | 'linen' | 'cork' | 'none';
-  backgroundImageUrl: string | null;
-  aspectRatio: '16:9' | '4:3' | '1:1';
-  mockupId?: string;
 }
