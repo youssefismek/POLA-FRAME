@@ -138,7 +138,10 @@ async function captionLayer(card:PolaroidCard){
   const f=card.frame;
   const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=240;
   const ctx=canvas.getContext('2d')!;
-  try {await document.fonts.load(`80px "${f.fontFamily}"`);await document.fonts.load(`22px "${f.dateFontFamily}"`);} catch {}
+  try {
+    if (f.caption.trim()) await document.fonts.load(`80px "${f.fontFamily}"`,f.caption);
+    if (f.showDate && f.dateText.trim()) await document.fonts.load(`22px "${f.dateFontFamily}"`,f.dateText);
+  } catch {}
   if(f.caption.trim()){
     const size=Math.min(1000*f.fontSize/400,850/Math.max(1,f.caption.length)/.65);
     ctx.font=`${size}px "${f.fontFamily}", cursive, sans-serif`;

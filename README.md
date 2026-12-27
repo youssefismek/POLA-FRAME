@@ -15,11 +15,15 @@ The retired collage implementation has been removed. Old collage URLs still open
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:3000 (landing) and http://localhost:3000/editor/
 npm run build      # outputs to dist/
 npm run lint       # type-check
 ```
+
+## Fonts
+
+All eleven font families are self-hosted from pinned Fontsource packages. The original caption choices remain available; Vite emits hashed WOFF2 files and browsers load the needed subsets. Font license texts are in `public/licenses/fonts/` and included in each build.
 
 ## Deploy
 

@@ -111,8 +111,8 @@ export async function renderPolaroidToCanvas(
 
   // Ensure the custom handwriting font is fully loaded
   try {
-    await document.fonts.load(`${frame.fontSize * 2}px "${frame.fontFamily}"`);
-    await document.fonts.load(`14px "${frame.dateFontFamily}"`);
+    if (frame.caption.trim()) await document.fonts.load(`${frame.fontSize * 2}px "${frame.fontFamily}"`, frame.caption);
+    if (frame.showDate && frame.dateText.trim()) await document.fonts.load(`500 14px "${frame.dateFontFamily}"`, frame.dateText);
   } catch (e) {
     console.warn('Could not load specific custom fonts, falling back to system serif/mono.', e);
   }

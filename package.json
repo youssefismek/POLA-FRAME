@@ -11,6 +11,17 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/architects-daughter": "6.0.0",
+    "@fontsource/caveat": "6.0.0",
+    "@fontsource/gochi-hand": "6.0.0",
+    "@fontsource/jetbrains-mono": "6.0.0",
+    "@fontsource/just-another-hand": "6.0.0",
+    "@fontsource/permanent-marker": "6.0.0",
+    "@fontsource/reenie-beanie": "6.0.0",
+    "@fontsource/rubik-mono-one": "6.0.0",
+    "@fontsource/shadows-into-light": "6.0.0",
+    "@fontsource/space-grotesk": "6.0.0",
+    "@fontsource/vt323": "6.0.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vercel/analytics": "^2.0.1",
     "@vitejs/plugin-react": "^5.0.4",

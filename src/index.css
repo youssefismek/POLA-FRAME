@@ -1,4 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Architects+Daughter&family=Reenie+Beanie&family=Permanent+Marker&family=Shadows+Into+Light&family=Gochi+Hand&family=Just+Another+Hand&family=JetBrains+Mono:wght@400;700&family=VT323&family=Rubik+Mono+One&family=Space+Grotesk:wght@400;600;700&display=swap');
+/* Local WOFF2 fonts; see /licenses/fonts/README.txt. */
+@import "@fontsource/caveat/400.css";
+@import "@fontsource/caveat/700.css";
+@import "@fontsource/architects-daughter/400.css";
+@import "@fontsource/reenie-beanie/400.css";
+@import "@fontsource/permanent-marker/400.css";
+@import "@fontsource/shadows-into-light/400.css";
+@import "@fontsource/gochi-hand/400.css";
+@import "@fontsource/just-another-hand/400.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/700.css";
+@import "@fontsource/vt323/400.css";
+@import "@fontsource/rubik-mono-one/400.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
 @import "tailwindcss";
 
 @theme {
