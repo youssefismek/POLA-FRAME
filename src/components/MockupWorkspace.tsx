@@ -93,7 +93,7 @@ export function MockupWorkspace({template,templates,onSelectTemplate,birthdaySet
       {editedPhotos.length>0&&<button className="mockup-import" onClick={onImport}><ImagePlus size={17}/> Use edited photos</button>}
       <div className="mockup-slots">
         {slots.map((card,i)=><div key={i} className={'mockup-slot'+(selectedSlot===i?' selected':'')}>
-          <button className="mockup-slot-select" onClick={()=>onSelectSlot(i)} aria-pressed={selectedSlot===i} aria-label={'Edit '+NAMES[i]+' photo'}><img src={card.imageUrl} alt="" /><span><strong>{NAMES[i]}</strong><small>{selectedSlot===i?'Editing':'Edit photo'}</small></span><Pencil size={12}/></button>
+          <button className="mockup-slot-select" onClick={()=>onSelectSlot(i)} aria-pressed={selectedSlot===i}><img src={card.imageUrl} alt="" /><span><strong>{NAMES[i]}</strong><small>{selectedSlot===i?'Editing':'Edit photo'}</small></span><Pencil size={12}/></button>
           <div>
             <label><Upload size={13}/> Replace photo<input type="file" aria-label={'Replace '+NAMES[i].toLowerCase()+' photo'} accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.currentTarget.files?.[0];if(file)onUpload(i,file);e.currentTarget.value='';}} /></label>
             {editedPhotos.length>0&&<select aria-label={'Choose edited photo for '+NAMES[i].toLowerCase()} value={editedPhotos.findIndex(p=>p.card.imageUrl===card.imageUrl)} onChange={e=>{const index=Number(e.target.value);if(index>=0)onChoose(i,editedPhotos[index].card)}}>

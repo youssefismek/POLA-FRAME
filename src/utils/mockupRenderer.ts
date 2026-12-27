@@ -154,11 +154,21 @@ async function captionLayer(card:PolaroidCard){
   }
   return canvas;
 }
-const cache=new WeakMap<PolaroidCard,Map<number,Promise<HTMLCanvasElement>>>();
+// Photo pixels depend on the immutable filter and exposure settings, not paper or captions.
+const cache=new WeakMap<PolaroidCard['filter'],Map<string,Promise<HTMLCanvasElement>>>();
+const backgrounds=new Map<string,Promise<HTMLImageElement>>();
+function loadBackground(url:string){
+  const cached=backgrounds.get(url);
+  if(cached) return cached;
+  const result=loadImage(url).catch(error=>{if(backgrounds.get(url)===result) backgrounds.delete(url);throw error});
+  backgrounds.set(url,result);
+  if(backgrounds.size>3) backgrounds.delete(backgrounds.keys().next().value!);
+  return result;
+}
 
 export async function renderPhotoMockup(template: PhotoMockup, cards: readonly PolaroidCard[], width=template.width, birthdaySettings?:BirthdaySettings) {
   if(cards.length!==template.slots.length) throw new Error('Each mockup slot needs a photo');
-  const background=await loadImage(template.image);
+  const background=await loadBackground(template.image);
   const canvas=document.createElement('canvas');
   canvas.width=width; canvas.height=Math.round(width*template.height/template.width);
   const ctx=canvas.getContext('2d')!;
@@ -174,19 +184,24 @@ export async function renderPhotoMockup(template: PhotoMockup, cards: readonly P
     const occluders=[...(slot.occluders??[]),...ordered.slice(ordered.indexOf(i)+1).map(j=>template.slots[j].paper).filter((p):p is readonly Point[]=>!!p)].map(p=>p.map(scaled));
     if(slot.paper) tintPaper(ctx,original,slot.paper.map(scaled),quad,card.frame.style,occluders);
     const ratio=slot.photoRatio??0.8;
-    if(!cache.has(card)) cache.set(card,new Map());
-    const crops=cache.get(card)!;
-    if(!crops.has(ratio)) crops.set(ratio,(async()=>{
-      const print=await renderPolaroidToCanvas({...card,frame:{...card.frame,aspectRatio:'4:5',caption:'',showDate:false,style:'classic'}},1200,ratio);
-      // Extract the edited photograph, not its digital paper border.
-      const border=Math.round(print.width*.055);
-      const crop=document.createElement('canvas');
-      crop.width=print.width-2*border;
-      crop.height=print.height-border-Math.round(print.width*.22);
-      crop.getContext('2d')!.drawImage(print,border,border,crop.width,crop.height,0,0,crop.width,crop.height);
-      return crop;
-    })().catch(error=>{crops.delete(ratio);throw error}));
-    const source=await crops.get(ratio)!;
+    if(!cache.has(card.filter)) cache.set(card.filter,new Map());
+    const crops=cache.get(card.filter)!;
+    const key=JSON.stringify([ratio,card.imageUrl,card.imageUrl2,card.doubleExposureEnabled,card.image1Opacity,card.image2Opacity,card.image1Gamma,card.image2Gamma]);
+    if(!crops.has(key)){
+      const pending=(async()=>{
+        const print=await renderPolaroidToCanvas({...card,frame:{...card.frame,aspectRatio:'4:5',caption:'',showDate:false,style:'classic'}},1200,ratio);
+        // Extract the edited photograph, not its digital paper border.
+        const border=Math.round(print.width*.055);
+        const crop=document.createElement('canvas');
+        crop.width=print.width-2*border;
+        crop.height=print.height-border-Math.round(print.width*.22);
+        crop.getContext('2d')!.drawImage(print,border,border,crop.width,crop.height,0,0,crop.width,crop.height);
+        return crop;
+      })().catch(error=>{if(crops.get(key)===pending)crops.delete(key);throw error});
+      crops.set(key,pending);
+      if(crops.size>4) crops.delete(crops.keys().next().value!);
+    }
+    const source=await crops.get(key)!;
     project(ctx,source,quad,(slot.visible??slot.corners).map(scaled),original,false,[],slot.opaqueAperture);
     if(slot.caption && (card.frame.caption.trim() || (card.frame.showDate && card.frame.dateText.trim()))){
       const caption=slot.caption.map(scaled) as unknown as Quad;

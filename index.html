@@ -28,8 +28,8 @@
   <!-- Pinterest: after claiming your site, paste your verification tag here -->
   <!-- <meta name="p:domain_verify" content="YOUR_CODE" /> -->
 
-  <link rel="preload" as="image" href="/hero/scrapbook-desk.webp" media="(min-width: 1001px)" />
-  <link rel="preload" as="image" href="/hero/scrapbook-desk-mobile.webp" media="(max-width: 1000px)" />
+  <link rel="preload" as="image" imagesrcset="/hero/scrapbook-desk-1200.webp 1200w, /hero/scrapbook-desk.webp 1536w" imagesizes="(max-width: 1920px) 100vw, 1920px" media="(min-width: 1001px)" />
+  <link rel="preload" as="image" imagesrcset="/hero/scrapbook-desk-mobile-480.webp 480w, /hero/scrapbook-desk-mobile-760.webp 760w, /hero/scrapbook-desk-mobile.webp 1000w" imagesizes="(max-width: 620px) 100vw, 620px" media="(max-width: 1000px)" />
   <link rel="preload" as="image" href="/hero/hero-card.webp" />
 
   <script type="application/ld+json">
@@ -256,8 +256,8 @@
 
         <div class="desk">
           <picture>
-            <source media="(max-width: 1000px)" srcset="/hero/scrapbook-desk-mobile.webp">
-            <img class="hero-image" src="/hero/scrapbook-desk.webp" alt="Overhead view of a sage-green cutting mat with instant photos, a vintage instant camera, and casually scattered stationery" fetchpriority="high" width="1536" height="1024">
+            <source media="(max-width: 1000px)" srcset="/hero/scrapbook-desk-mobile-480.webp 480w, /hero/scrapbook-desk-mobile-760.webp 760w, /hero/scrapbook-desk-mobile.webp 1000w" sizes="(max-width: 620px) 100vw, 620px">
+            <img class="hero-image" src="/hero/scrapbook-desk.webp" srcset="/hero/scrapbook-desk-1200.webp 1200w, /hero/scrapbook-desk.webp 1536w" sizes="(max-width: 1920px) 100vw, 1920px" alt="Overhead view of a sage-green cutting mat with instant photos, a vintage instant camera, and casually scattered stationery" fetchpriority="high" width="1536" height="1024">
           </picture>
         </div>
       </div>

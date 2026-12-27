@@ -211,8 +211,8 @@ export default function App() {
     setIsExporting(true);
 
     try {
-      // Small simulated delay for loading visual feedback
-      await new Promise(resolve => setTimeout(resolve, 600));
+      // Yield to the UI before rendering or encoding the export.
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       let canvas: HTMLCanvasElement;
       let filename = '';
@@ -299,7 +299,8 @@ export default function App() {
       /> : <>
 
       {/* Main Studio Body */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
+      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
+        <h1 className="sr-only">Single photo editor</h1>
         
         {/* Studio tabletop board */}
         <div className="flex-1 lg:flex-1 h-full flex flex-col min-h-0 lg:border-r border-[#d9d5ca]">
@@ -313,6 +314,7 @@ export default function App() {
                   Try a sample:
                 </span>
                 <select
+                  aria-label="Choose a sample photo"
                   onChange={(e) => {
                     const val = e.target.value;
                     if (!val) return;
@@ -374,7 +376,7 @@ export default function App() {
             onUpdateCardDoubleExposure={handleUpdateCardDoubleExposure}
           />
         </div>
-      </div>
+      </main>
 
       </>}
 

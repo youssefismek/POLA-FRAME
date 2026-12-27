@@ -68,7 +68,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({ card, onUploadSingleImage 
                 <Upload className="w-8 h-8" />
               </div>
               <div className="space-y-2">
-                <h3 className="font-pixel text-[18px] uppercase tracking-wider text-black font-bold">Choose a photo</h3>
+                <h2 className="font-pixel text-[18px] uppercase tracking-wider text-black font-bold">Choose a photo</h2>
                 <p className="text-xs font-mono text-black/85 max-w-xs mx-auto leading-relaxed">
                   Drop an image here, or browse files.<br/>
                   JPG, PNG or WebP

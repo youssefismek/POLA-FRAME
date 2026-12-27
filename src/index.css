@@ -38,7 +38,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .studio-brand i::before { content:""; position:absolute; inset:4px 4px 8px; border-radius:1px; background:var(--studio-accent); }
 .studio-brand i::after { content:""; position:absolute; bottom:3px; left:5px; width:10px; height:2px; background:currentColor; }
 .studio-modes { display:flex; padding:4px; gap:3px; background:#e9e6dd; border:1px solid var(--studio-line); border-radius:7px; }
-.studio-modes button { border:0; border-radius:4px; display:flex; gap:7px; align-items:center; justify-content:center; font-size:13px; font-weight:600; padding:9px 13px; color:#666a5e; cursor:pointer; white-space:nowrap; }
+.studio-modes button { border:0; border-radius:4px; display:flex; gap:7px; align-items:center; justify-content:center; font-size:13px; font-weight:600; padding:9px 13px; color:#4d5147; cursor:pointer; white-space:nowrap; }
 .studio-modes button[aria-pressed="true"] { background:#fffdf7; color:#242322; box-shadow:0 1px 4px #24232218; }
 .studio-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
 .export-button,.reset-button { display:flex; align-items:center; justify-content:center; gap:8px; border-radius:5px; font-size:13px; font-weight:600; padding:10px 14px; min-height:40px; cursor:pointer; }
@@ -57,7 +57,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #workspace-container .upload-card:hover { border-color:var(--studio-accent); background:#fdfbf5; }
 #workspace-container .upload-card h3 { font-family:Georgia,serif; font-size:29px; font-weight:400; color:#242322; }
 #workspace-container .upload-card > div:first-child { border:0; background:#d5e0c8; border-radius:50%; color:#294d39; box-shadow:none; }
-#workspace-container .upload-card p { color:#666a5e; font-size:13px; }
+#workspace-container .upload-card p { color:#4d5147; font-size:13px; }
 ::-webkit-scrollbar { width:8px; height:8px; }
 ::-webkit-scrollbar-track { background:transparent; }
 ::-webkit-scrollbar-thumb { background:#c7c4b8; border:2px solid #f3ead9; border-radius:6px; }
@@ -119,17 +119,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .mockup-template img { width:100%; aspect-ratio:4/5; object-fit:cover; display:block; }
 .mockup-template div { padding:10px; display:grid; gap:4px; }
 .mockup-template strong { font-size:14px; }
-.mockup-template small,.mockup-note { color:#666a5e; font-size:11px; }
+.mockup-template small,.mockup-note { color:#4d5147; font-size:11px; }
 .mockup-stage { min-width:0; min-height:0; padding:22px; display:flex; flex-direction:column; align-items:center; gap:16px; overflow:auto; }
 .mockup-stage-heading { width:100%; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 .mockup-stage-heading h1 { font-size:20px; font-weight:800; }
-.mockup-stage-heading span { font-size:11px; color:#666a5e; }
+.mockup-stage-heading span { font-size:11px; color:#4d5147; }
 .mockup-preview { position:relative; flex-shrink:0; width:min(100%,510px,calc((100dvh - 165px)*.8)); margin:auto; background:#e2dfd6; box-shadow:0 12px 30px #24232230; overflow:hidden; }
 .mockup-preview canvas,.mockup-preview > img { display:block; width:100%; height:auto; }
 .mockup-preview canvas[hidden] { display:none; }
 .mockup-loading { position:absolute; inset:0; display:grid; place-content:center; gap:10px; text-align:center; padding:20px; background:#faf5e9d9; font-weight:700; }
 .mockup-error button { padding:8px; border:1px solid #294d39; background:#fffdf7; cursor:pointer; }
-.mockup-panel p { font-size:13px; line-height:1.5; color:#666a5e; }
+.mockup-panel p { font-size:13px; line-height:1.5; color:#4d5147; }
 .mockup-slots { display:grid; gap:10px; }
 .mockup-slot { display:flex; align-items:center; gap:12px; padding:10px; border:1px solid #c9c5b8; background:#faf5e9; min-width:0; }
 .mockup-slot img { width:50px; height:62px; object-fit:cover; border:1px solid #c9c5b8; }

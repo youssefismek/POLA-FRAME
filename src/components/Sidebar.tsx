@@ -165,7 +165,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     };
 
     return (
-      <div 
+      <div role="region" aria-label={getMobileSectionTitle()}
         className={`lg:hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100vw-24px)] max-w-[390px] bg-[#efede5] border-[3px] border-black p-1 rounded-none shadow-md z-40 transition-all duration-150 ${
           isAdjusting ? 'opacity-20' : 'opacity-[0.98]'
         }`}
@@ -226,7 +226,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <label className="text-xs font-bold text-slate-800" htmlFor="double-exposure-toggle-mobile">
                     Double Exposure Mode
                   </label>
-                  <p className="text-[9px] text-slate-500 leading-none">Superimpose two photos together</p>
+                  <p className="text-[9px] text-slate-600 leading-none">Superimpose two photos together</p>
                 </div>
                 <input
                   id="double-exposure-toggle-mobile"
@@ -272,7 +272,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         }}
                         className="w-full py-4 bg-white border-2 border-dashed border-slate-400 hover:border-black flex flex-col items-center justify-center gap-1 cursor-pointer"
                       >
-                        <ImageIcon className="w-5 h-5 text-slate-400" />
+                        <ImageIcon className="w-5 h-5 text-slate-600" />
                         <span className="text-[11px] font-bold text-slate-700">Upload Second Photo</span>
                       </button>
                     )}
@@ -293,7 +293,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <span className="text-slate-600 font-medium">Base Opacity</span>
                         <span className="text-slate-900 font-bold">{(selectedCard.image1Opacity !== undefined ? selectedCard.image1Opacity : 100)}%</span>
                       </div>
-                      <input
+                      <input aria-label="Base opacity"
                         type="range" min="0" max="100"
                         value={(selectedCard.image1Opacity !== undefined ? selectedCard.image1Opacity : 100)}
                         onChange={(e) => onUpdateCardDoubleExposure?.(selectedCard.id, { image1Opacity: parseInt(e.target.value) })}
@@ -306,7 +306,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <span className="text-slate-600 font-medium">Overlay Opacity</span>
                         <span className="text-slate-900 font-bold">{(selectedCard.image2Opacity !== undefined ? selectedCard.image2Opacity : 50)}%</span>
                       </div>
-                      <input
+                      <input aria-label="Overlay opacity"
                         type="range" min="0" max="100"
                         value={(selectedCard.image2Opacity !== undefined ? selectedCard.image2Opacity : 50)}
                         onChange={(e) => onUpdateCardDoubleExposure?.(selectedCard.id, { image2Opacity: parseInt(e.target.value) })}
@@ -340,11 +340,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <div key={slider.key} className="space-y-0.5">
                     <div className="flex justify-between text-[11px]">
                       <span className="text-slate-700 font-semibold">{slider.label}</span>
-                      <span className="font-mono text-slate-500 font-bold">
+                      <span className="font-mono text-slate-600 font-bold">
                         {slider.customLabel ? slider.customLabel(val) : `${val}${slider.unit}`}
                       </span>
                     </div>
-                    <input
+                    <input aria-label={slider.label}
                       type="range"
                       min={slider.min}
                       max={slider.max}
@@ -360,7 +360,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {/* Light Leak Dropdown in Mobile */}
               <div className="space-y-1.5 pt-2 border-t border-black/10">
                 <label className="text-[11px] text-slate-700 font-bold block">Light Leak Effect</label>
-                <select
+                <select aria-label="Light leak effect"
                   value={selectedCard?.filter.lightLeak}
                   onChange={(e) => updateFilter({ lightLeak: e.target.value as LightLeakStyle })}
                   className="w-full bg-white border-2 border-black px-2 py-1 text-xs text-black"
@@ -405,7 +405,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
 
               {/* Aspect Ratio in Mobile */}
-              {mockupSlotName ? <p className="text-xs text-slate-500">The photo shape is fixed by this photographed template.</p> : <div className="space-y-1.5 pt-2 border-t border-black/10">
+              {mockupSlotName ? <p className="text-xs text-slate-600">The photo shape is fixed by this photographed template.</p> : <div className="space-y-1.5 pt-2 border-t border-black/10">
                 <label className="text-[11px] font-bold text-slate-700 block">Photo Aspect Ratio</label>
                 <div className="grid grid-cols-4 gap-1.5">
                   {(['1:1', '4:5', '3:4', '16:9'] as PolaroidAspectRatio[]).map((ratio) => {
@@ -431,11 +431,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {activeMobileSection === 'caption' && hasSelectedCard && (
             <div className="space-y-3.5 p-0.5">
-              {mockupCaptionHidden && <p className="text-xs text-slate-500">The scene hides the caption and date on this print.</p>}
+              {mockupCaptionHidden && <p className="text-xs text-slate-600">The scene hides the caption and date on this print.</p>}
               {/* Text Area */}
               <div className="space-y-1.5">
                 <label className="text-[11px] font-bold text-slate-700 block">Caption Text</label>
-                <textarea
+                <textarea aria-label="Caption text"
                   value={selectedCard?.frame.caption || ''}
                   maxLength={35}
                   onChange={(e) => updateFrame({ caption: e.target.value })}
@@ -448,7 +448,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {/* Handwriting Font */}
               <div className="space-y-1.5">
                 <label className="text-[11px] font-bold text-slate-700 block">Handwriting Font</label>
-                <select
+                <select aria-label="Handwriting font"
                   value={selectedCard?.frame.fontFamily || 'Architects Daughter'}
                   onChange={(e) => updateFrame({ fontFamily: e.target.value })}
                   className="w-full bg-white border-2 border-black px-2 py-1 text-xs text-black cursor-pointer"
@@ -489,7 +489,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="text-slate-600 font-semibold">Pen tip size</span>
                   <span className="font-mono text-slate-700 font-bold">{selectedCard?.frame.fontSize || 16}px</span>
                 </div>
-                <input
+                <input aria-label="Pen tip size"
                   type="range" min={mockupSlotName ? 18 : 10} max={mockupSlotName ? 48 : 32}
                   value={selectedCard?.frame.fontSize || 16}
                   onChange={(e) => updateFrame({ fontSize: parseInt(e.target.value) })}
@@ -533,6 +533,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {hasSelectedCard && (
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
+              aria-expanded={openSections.presets}
               onClick={() => toggleSection('presets')}
               className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
@@ -564,6 +565,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {hasSelectedCard && (
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
+              aria-expanded={openSections.doubleExposure}
               onClick={() => toggleSection('doubleExposure')}
               className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
@@ -582,7 +584,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <label className="text-xs font-bold text-slate-800 cursor-pointer" htmlFor="double-exposure-toggle">
                       Double Exposure Mode
                     </label>
-                    <p className="text-[10px] text-slate-500 leading-normal">Superimpose two photos together</p>
+                    <p className="text-[10px] text-slate-600 leading-normal">Superimpose two photos together</p>
                   </div>
                   <input
                     id="double-exposure-toggle"
@@ -614,7 +616,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           />
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold text-slate-700 truncate">Secondary Image</p>
-                            <p className="text-[10px] text-slate-400">Ready to blend</p>
+                            <p className="text-[10px] text-slate-600">Ready to blend</p>
                           </div>
                           <div className="flex gap-1.5">
                             <button
@@ -650,9 +652,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           }}
                           className="w-full py-6 px-4 bg-slate-50 border-2 border-dashed border-slate-200 hover:border-slate-800 hover:bg-slate-50/50 rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-all duration-300"
                         >
-                          <ImageIcon className="w-6 h-6 text-slate-400" />
+                          <ImageIcon className="w-6 h-6 text-slate-600" />
                           <span className="text-xs font-bold text-slate-700">Upload Second Photo</span>
-                          <span className="text-[10px] text-slate-400">PNG, JPG, JPEG, WEBP</span>
+                          <span className="text-[10px] text-slate-600">PNG, JPG, JPEG, WEBP</span>
                         </button>
                       )}
 
@@ -675,7 +677,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <span className="text-slate-600 font-medium">Base Opacity</span>
                           <span className="text-slate-900 font-bold">{(selectedCard.image1Opacity !== undefined ? selectedCard.image1Opacity : 100)}%</span>
                         </div>
-                        <input
+                        <input aria-label="Base opacity"
                           type="range"
                           min="0"
                           max="100"
@@ -697,7 +699,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <span className="text-slate-600 font-medium">Base Gamma</span>
                           <span className="text-slate-900 font-bold">{(selectedCard.image1Gamma !== undefined ? selectedCard.image1Gamma : 1.0).toFixed(1)}x</span>
                         </div>
-                        <input
+                        <input aria-label="Base gamma"
                           type="range"
                           min="0.1"
                           max="3.0"
@@ -725,7 +727,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <span className="text-slate-600 font-medium">Overlay Opacity</span>
                           <span className="text-slate-900 font-bold">{(selectedCard.image2Opacity !== undefined ? selectedCard.image2Opacity : 50)}%</span>
                         </div>
-                        <input
+                        <input aria-label="Overlay opacity"
                           type="range"
                           min="0"
                           max="100"
@@ -747,7 +749,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <span className="text-slate-600 font-medium">Overlay Gamma</span>
                           <span className="text-slate-900 font-bold">{(selectedCard.image2Gamma !== undefined ? selectedCard.image2Gamma : 1.0).toFixed(1)}x</span>
                         </div>
-                        <input
+                        <input aria-label="Overlay gamma"
                           type="range"
                           min="0.1"
                           max="3.0"
@@ -778,6 +780,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {hasSelectedCard && (
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
+              aria-expanded={openSections.filters}
               onClick={() => toggleSection('filters')}
               className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
@@ -805,11 +808,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <div key={slider.key} className="space-y-1">
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-600 font-medium">{slider.label}</span>
-                        <span className="font-mono text-slate-400 text-[11px]">
+                        <span className="font-mono text-slate-600 text-[11px]">
                           {slider.customLabel ? slider.customLabel(val) : `${val}${slider.unit}`}
                         </span>
                       </div>
-                      <input
+                      <input aria-label={slider.label}
                         type="range"
                         min={slider.min}
                         max={slider.max}
@@ -823,15 +826,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 })}
 
                 <div className="border-t border-slate-200 pt-4 space-y-4">
-                  <h4 className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Analog Anomalies</h4>
+                  <h3 className="text-[10px] font-extrabold text-slate-600 uppercase tracking-widest">Analog Anomalies</h3>
                   
                   {/* Film Grain Slider */}
                   <div className="space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-600 font-medium">Film Grain</span>
-                      <span className="font-mono text-slate-400 text-[11px]">{selectedCard?.filter.grain}%</span>
+                      <span className="font-mono text-slate-600 text-[11px]">{selectedCard?.filter.grain}%</span>
                     </div>
-                    <input
+                    <input aria-label="Film grain"
                       type="range"
                       min="0"
                       max="100"
@@ -845,9 +848,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <div className="space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-600 font-medium">Vignette</span>
-                      <span className="font-mono text-slate-400 text-[11px]">{selectedCard?.filter.vignette}%</span>
+                      <span className="font-mono text-slate-600 text-[11px]">{selectedCard?.filter.vignette}%</span>
                     </div>
-                    <input
+                    <input aria-label="Vignette"
                       type="range"
                       min="0"
                       max="100"
@@ -860,7 +863,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {/* Light Leak Dropdown */}
                   <div className="space-y-1.5">
                     <label className="text-xs text-slate-600 font-medium block">Light Leak Effect</label>
-                    <select
+                    <select aria-label="Light leak effect"
                       value={selectedCard?.filter.lightLeak}
                       onChange={(e) => updateFilter({ lightLeak: e.target.value as LightLeakStyle })}
                       className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-black shadow-xs"
@@ -878,9 +881,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-600 font-medium">Leak Intensity</span>
-                        <span className="font-mono text-slate-400 text-[11px]">{selectedCard?.filter.lightLeakIntensity}%</span>
+                        <span className="font-mono text-slate-600 text-[11px]">{selectedCard?.filter.lightLeakIntensity}%</span>
                       </div>
-                      <input
+                      <input aria-label="Light leak intensity"
                         type="range"
                         min="10"
                         max="100"
@@ -903,6 +906,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {hasSelectedCard && (
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
+              aria-expanded={openSections.frame}
               onClick={() => toggleSection('frame')}
               className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
@@ -943,7 +947,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
 
                 {/* Aspect Ratio selector */}
-                {mockupSlotName ? <p className="text-xs text-slate-500">The photo shape is fixed by this photographed template.</p> : <div className="space-y-2 pt-2 border-t border-slate-200">
+                {mockupSlotName ? <p className="text-xs text-slate-600">The photo shape is fixed by this photographed template.</p> : <div className="space-y-2 pt-2 border-t border-slate-200">
                   <label className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
                     <Maximize className="w-3.5 h-3.5 text-slate-900" />
                     Photo Cutout Aspect Ratio
@@ -982,6 +986,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {hasSelectedCard && (
           <div className="border-2 border-black rounded-none overflow-hidden bg-white brutal-shadow">
             <button
+              aria-expanded={openSections.caption}
               onClick={() => toggleSection('caption')}
               className="w-full px-4 py-3 bg-[#efede5] hover:bg-slate-300 border-b-2 border-black transition-all flex items-center justify-between text-black font-extrabold text-xs tracking-widest uppercase cursor-pointer"
             >
@@ -995,11 +1000,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {openSections.caption && (
               <div className="p-4 space-y-4 animate-fade-in text-slate-800">
                 
-                {mockupCaptionHidden && <p className="text-xs text-slate-500">The scene hides the caption and date on this print.</p>}
+                {mockupCaptionHidden && <p className="text-xs text-slate-600">The scene hides the caption and date on this print.</p>}
                 {/* Caption Text Box */}
                 <div className="space-y-1.5">
                   <label className="text-xs text-slate-600 font-medium block">Write Caption Text</label>
-                  <input
+                  <input aria-label="Caption text"
                     type="text"
                     value={selectedCard?.frame.caption}
                     maxLength={35}
@@ -1007,7 +1012,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onChange={(e) => updateFrame({ caption: e.target.value })}
                     className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-black focus:ring-1 focus:ring-black focus:outline-none rounded-lg px-3 py-2 text-xs text-slate-900 transition-all shadow-xs"
                   />
-                  <div className="text-[10px] text-slate-400 text-right">
+                  <div className="text-[10px] text-slate-600 text-right">
                     {35 - (selectedCard?.frame.caption.length || 0)} chars remaining
                   </div>
                 </div>
@@ -1015,7 +1020,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {/* Custom Handwriting Font list */}
                 <div className="space-y-1.5">
                   <label className="text-xs text-slate-600 font-medium block">Handwriting Style</label>
-                  <select
+                  <select aria-label="Handwriting font"
                     value={selectedCard?.frame.fontFamily}
                     onChange={(e) => updateFrame({ fontFamily: e.target.value })}
                     className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-black shadow-xs cursor-pointer"
@@ -1056,7 +1061,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="space-y-1">
                     <label className="text-[11px] text-slate-600 block font-medium">Font Size</label>
-                    <input
+                    <input aria-label="Font size"
                       type="range"
                       min="18"
                       max="48"
@@ -1067,7 +1072,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </div>
                   <div className="space-y-1">
                     <label className="text-[11px] text-slate-600 block font-medium">Ink Slant</label>
-                    <input
+                    <input aria-label="Ink slant"
                       type="range"
                       min="-10"
                       max="10"
@@ -1096,7 +1101,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {selectedCard?.frame.showDate && (
                     <div className="space-y-1 animate-fade-in">
                       <div className="relative">
-                        <input
+                        <input aria-label="Date stamp"
                           type="text"
                           value={selectedCard?.frame.dateText}
                           placeholder="DATE"
@@ -1104,7 +1109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           onChange={(e) => updateFrame({ dateText: e.target.value.toUpperCase() })}
                           className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-black focus:outline-none rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-900 shadow-xs"
                         />
-                        <Calendar className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                        <Calendar className="w-3.5 h-3.5 text-slate-600 absolute left-2.5 top-2.5" />
                       </div>
                     </div>
                   )}
