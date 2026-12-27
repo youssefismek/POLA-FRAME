@@ -71,9 +71,12 @@ export default function App() {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isMockup, setIsMockup] = useState(()=>['mockups','collage'].includes(new URLSearchParams(window.location.search).get('mode')??''));
-  const [mockupId,setMockupId]=useState(DENIM_MOCKUP.id);
+  const [mockupId,setMockupId]=useState(()=> {
+    const id = new URLSearchParams(window.location.search).get('template');
+    return PHOTO_MOCKUPS.find(template=>template.id===id)?.id ?? DENIM_MOCKUP.id;
+  });
   const activeMockup=PHOTO_MOCKUPS.find(template=>template.id===mockupId)??DENIM_MOCKUP;
-  const [mockupDrafts,setMockupDrafts]=useState<Record<string,PolaroidCardType[]>>(()=>({[DENIM_MOCKUP.id]:sampleMockupCards(DENIM_MOCKUP)}));
+  const [mockupDrafts,setMockupDrafts]=useState<Record<string,PolaroidCardType[]>>(()=>({[activeMockup.id]:sampleMockupCards(activeMockup)}));
   const mockupSlots=mockupDrafts[activeMockup.id];
   const setMockupSlots=(update:PolaroidCardType[]|((cards:PolaroidCardType[])=>PolaroidCardType[]))=>{
     setMockupDrafts(prev=>({...prev,[activeMockup.id]:typeof update==='function'?update(prev[activeMockup.id]):update}));
@@ -150,9 +153,10 @@ export default function App() {
     previousUrls.current = current;
   }, [singleCard, collageCards, mockupDrafts, collageSettings.backgroundImageUrl, isExporting]);
 
+  const landingFilter = FILTER_PRESETS.find(preset=>preset.id===new URLSearchParams(window.location.search).get('filter'));
   const makeCard = (id: string, imageUrl: string, width: number, height: number, captionText?: string): PolaroidCardType => ({
     id, imageUrl, originalWidth: width, originalHeight: height,
-    filter: { ...DEFAULT_FILTER_SETTINGS },
+    filter: { ...DEFAULT_FILTER_SETTINGS, ...(mode==='single' ? landingFilter?.settings : undefined) },
     frame: { ...DEFAULT_FRAME_SETTINGS, caption: captionText ?? DEFAULT_FRAME_SETTINGS.caption, dateText: getFormattedCurrentDate() },
     x: 50, y: 50, rotation: -4 + Math.random() * 8, scale: 1, zIndex: 1,
   });
