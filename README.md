@@ -32,3 +32,9 @@ Deployed on Vercel. `vercel.json` adds trailing slashes (`/editor` → `/editor/
 ## Domain
 
 Production canonical URL: https://www.stilltape.com/. The landing page and editor use the same domain in their metadata and sitemap.
+
+## Release verification
+
+Before promoting a preview to production, run `npm ci`, `npm audit`, `npm run lint`, `npm run build`, and `python3 scripts/check-seo.py`. See [the production readiness report](docs/production-readiness.md) for the latest verification and manual release gates.
+
+Bundled software notices are served at `/licenses/software/README.txt`; font notices remain under `/licenses/fonts/`.
