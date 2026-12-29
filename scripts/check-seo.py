@@ -11,17 +11,19 @@ drafts={'/privacy/','/terms/'}
 titles=set();descriptions=set()
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__();self.meta={};self.links=[];self.images=[];self.canonical=[];self.title='';self.h1=0;self.title_on=False;self.schema=[];self.json=None
+        super().__init__();self.meta={};self.links=[];self.images=[];self.canonical=[];self.title='';self.h1=0;self.in_noscript=False;self.title_on=False;self.schema=[];self.json=None
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=='title': self.title_on=True
-        if tag=='h1': self.h1+=1
+        if tag=='noscript': self.in_noscript=True
+        if tag=='h1' and not self.in_noscript: self.h1+=1
         if tag=='meta': self.meta[a.get('name') or a.get('property')]=a.get('content')
         if tag=='a' and a.get('href'): self.links.append(a['href'])
         if tag=='link' and a.get('rel')=='canonical': self.canonical.append(a['href'])
         if tag=='img': self.images.append(a)
         if tag=='script' and a.get('type')=='application/ld+json': self.json=''
     def handle_endtag(self,tag):
+        if tag=='noscript': self.in_noscript=False
         if tag=='title': self.title_on=False
         if tag=='script' and self.json is not None:
             self.schema.append(json.loads(self.json));self.json=None
