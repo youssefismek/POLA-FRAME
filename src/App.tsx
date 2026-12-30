@@ -258,6 +258,7 @@ export default function App() {
   return (
     <div id="app-root-container" className="flex flex-col h-dvh bg-[#e0e5d9] retro-grid font-sans text-slate-900 overflow-hidden">
       
+      <h1 className="sr-only">Stilltape Photo Editor</h1>
       {/* App Header */}
       <Header
         mode={isMockup ? 'mockups' : 'single'}
@@ -300,7 +301,6 @@ export default function App() {
 
       {/* Main Studio Body */}
       <main className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
-        <h1 className="sr-only">Stilltape – Free Online Vintage Photo Editor</h1>
         
         {/* Studio tabletop board */}
         <div className="flex-1 lg:flex-1 h-full flex flex-col min-h-0 lg:border-r border-[#d9d5ca]">

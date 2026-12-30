@@ -1,6 +1,25 @@
 # Stilltape SEO launch plan — December 27, 2026
 
-## Search intent and page map
+## Keyword assignment update — December 30, 2026
+
+Source: user-provided Google Keyword Planner export, United States, December 2025–November 2026. The 50 seed keywords have 46 reported estimates and four missing values. The export's rounded total of 82,400 includes overlapping search terms and is not predicted traffic. The Competition column measures advertiser competition, not organic ranking difficulty.
+
+Keep all five existing indexable URLs, canonical URLs, tutorials, and editor workflows. No new landing pages during this iteration. Use the following clusters as editorial guidance, not a list of words to force into every page.
+
+| URL | Primary keyword / search intent | Supporting keywords |
+|---|---|---|
+| / | Instant photo maker, polaroid filter (descriptive Polaroid-style reference only) | polaroid maker, polaroid maker online, polaroid photo maker, polaroid effect, polaroid frame online, instant photo filter, instant photo frame |
+| /vintage-photo-filter/ | vintage photo filter | vintage photo filter online, vintage photo editor, retro photo filter, retro photo editor, retro photo maker, old camera filter, old photo effect, film photo editor, film photo filter, film camera filter, film grain filter online, 35mm film filter, analog photo filter, make photos look like film, make photos look vintage, disposable camera filter, disposable camera effect, aesthetic photo filter |
+| /photo-mockups/ | photo mockup generator | polaroid template (only editable instant-print scene intent), polaroid mockup, polaroid mockup generator, photo mockup online, free photo mockup, realistic photo mockup, hand holding photo mockup |
+| /birthday-photo-maker/ | birthday photo maker | birthday photo editor, birthday photo frame, birthday photo frame online, birthday balloon photo effect, birthday photo template, birthday photo ideas, aesthetic birthday photo |
+| /editor/ | Stilltape photo editor (branded utility) | polaroid photo editor (style intent), aesthetic photo editor |
+| Not actively targeted | free online photo editor (too broad) | picture frame mockup, vintage photo frames, aesthetic photo frames (ambiguous physical product intent) |
+
+The homepage uses a descriptive Polaroid-style reference in its SEO title and explanatory FAQ; Stilltape remains the product name and the FAQ explicitly states independence. Guide pages retain distinct intent; the editor's title and heading identify the actual branded utility rather than competing with the vintage guide. Do not claim exact branded camera or film-stock emulation. No keyword meta tag or keyword stuffing.
+
+Review Search Console impressions, clicks, CTR and actual queries by landing page after 28–30 days. Monitor whether the home page attracts relevant instant-print searches; separate competing or ambiguous intents only if real data supports it. Do not create additional landing pages in this iteration.
+
+## Original search intent and page map (December 27 baseline; updated above)
 English-language search results were sampled for photo frame makers, retro filters, instant-print mockups and birthday photo makers. These are qualitative candidates, not measured volumes or difficulty scores. The project does not have verified Keyword Planner/Search Console data in this environment.
 
 | URL | Primary intent | Supporting terms | Destination |
