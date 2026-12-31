@@ -6,7 +6,7 @@ import json, re, xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 dist=root/'dist'
 origin='https://www.stilltape.com'
-paths=['/','/editor/','/vintage-photo-filter/','/photo-mockups/','/birthday-photo-maker/','/privacy/','/terms/']
+paths=['/','/editor/','/vintage-photo-filter/','/photo-mockups/','/birthday-photo-maker/','/valentine-photo-frame/','/privacy/','/terms/']
 drafts={'/privacy/','/terms/'}
 titles=set();descriptions=set()
 class Page(HTMLParser):
@@ -49,7 +49,7 @@ for path in paths:
             assert page.meta.get(key),(path,key)
         assert page.meta['og:url']==origin+path
         assert (dist/urlparse(page.meta['og:image']).path.lstrip('/')).exists()
-    if path in paths[2:5]:assert page.schema,(path,'missing schema')
+    if path in paths[2:6]:assert page.schema,(path,'missing schema')
     for href in page.links:
         u=urlparse(href)
         if u.scheme or not u.path.startswith('/'):continue

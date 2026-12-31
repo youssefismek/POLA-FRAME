@@ -55,7 +55,7 @@ const SAMPLE_PHOTOS = [
 ];
 
 function sampleMockupCards(template:PhotoMockup): PolaroidCardType[] {
-  return template.slots.map((_,i)=>{ const sample=SAMPLE_PHOTOS[i%SAMPLE_PHOTOS.length]; return ({
+  return template.slots.map((_,i)=>{ const sample=template.group==="Valentine's Day" ? [{url:"/samples/valentine-couple.webp"}, SAMPLE_PHOTOS[2], SAMPLE_PHOTOS[3]][i%3] : SAMPLE_PHOTOS[i%SAMPLE_PHOTOS.length]; return ({
     id:nextCardId(), imageUrl:sample.url, originalWidth:627, originalHeight:627,
     filter:{...DEFAULT_FILTER_SETTINGS},frame:{...DEFAULT_FRAME_SETTINGS,caption:'',showDate:false,dateText:getFormattedCurrentDate(),aspectRatio:'4:5'},
   }); });

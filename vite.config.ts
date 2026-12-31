@@ -23,6 +23,7 @@ export default defineConfig({
         vintage: path.resolve(__dirname, 'vintage-photo-filter/index.html'),
         mockups: path.resolve(__dirname, 'photo-mockups/index.html'),
         birthday: path.resolve(__dirname, 'birthday-photo-maker/index.html'),
+        valentine: path.resolve(__dirname, 'valentine-photo-frame/index.html'),
       },
     },
   },

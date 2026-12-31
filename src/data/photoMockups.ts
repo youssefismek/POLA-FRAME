@@ -51,6 +51,37 @@ export const PHOTO_MOCKUPS:readonly PhotoMockup[]=[
       occluders:[[[250,1126],[281,1111],[312,1110],[344,1124],[365,1155],[366,1181],[346,1223],[305,1259],[258,1281],[238,1229]]]
     }]
   },
+  // Valentine scenes use fully visible neutral apertures, not chroma-keyed windows.
+  scene('love-letter','Love Letter',"Valentine's Day",[
+    mapped('Photo',[[214,329],[804,329],[804,1045],[214,1045]],[.054,.052,.052,.24],{
+      opaqueAperture:true,corners:[[214,329],[804,329],[804,1045],[214,1045]],
+      paper:[[183,293],[834,293],[834,1217],[183,1217]]
+    }),
+  ],1024,1536),
+  scene('red-velvet','Red Velvet',"Valentine's Day",[
+    mapped('Top',[[56,200],[471,147],[533,575],[113,633]],[.075,.07,.066,.29],{
+      opaqueAperture:true,corners:[[56,200],[471,147],[533,575],[113,633]],
+      paper:[[28,175],[495,115],[578,693],[104,758]]
+    }),
+    mapped('Bottom',[[511,770],[942,820],[891,1269],[455,1218]],[.06,.071,.065,.29],{
+      opaqueAperture:true,corners:[[511,770],[942,820],[891,1269],[455,1218]],
+      paper:[[488,738],[971,794],[904,1401],[413,1347]]
+    }),
+  ],1024,1536),
+  scene('our-story','Our Story',"Valentine's Day",[
+    mapped('Top left',[[103,258],[442,221],[474,585],[136,622]],[.055,.06,.055,.25],{
+      opaqueAperture:true,corners:[[103,258],[442,221],[474,585],[136,622]],
+      paper:[[84,241],[457,199],[499,672],[126,712]]
+    }),
+    mapped('Top right',[[591,242],[934,268],[902,630],[558,603]],[.055,.06,.055,.25],{
+      opaqueAperture:true,corners:[[591,242],[934,268],[902,630],[558,603]],
+      paper:[[575,222],[951,250],[911,719],[532,690]]
+    }),
+    mapped('Bottom',[[335,787],[690,793],[680,1170],[323,1163]],[.055,.055,.055,.24],{
+      opaqueAperture:true,corners:[[335,787],[690,793],[680,1170],[323,1163]],
+      paper:[[317,766],[707,773],[694,1260],[302,1254]]
+    }),
+  ],1024,1536),
   DENIM_MOCKUP,
   scene('silk-trio','Silk Trio','Tabletop',[
     mapped('Top',[[533,76],[885,152],[823,507],[471,446]],[.055,.065,.055,.24]),
@@ -95,4 +126,4 @@ export const PHOTO_MOCKUPS:readonly PhotoMockup[]=[
     }),
   ]),
 ];
-export const MOCKUP_GROUPS:readonly PhotoMockup['group'][]=['Birthday & Celebrations','Tabletop','Cameras','In Hand'];
+export const MOCKUP_GROUPS:readonly PhotoMockup['group'][]=['Birthday & Celebrations',"Valentine's Day",'Tabletop','Cameras','In Hand'];

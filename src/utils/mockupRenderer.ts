@@ -20,7 +20,7 @@ export interface MockupSlot {
 }
 export interface PhotoMockup {
   id: string;
-  group: 'Tabletop' | 'Cameras' | 'In Hand' | 'Birthday & Celebrations';
+  group: 'Tabletop' | 'Cameras' | 'In Hand' | 'Birthday & Celebrations' | "Valentine's Day";
   birthday?: BirthdayScene;
   preview: string;
   name: string;
