@@ -61,7 +61,8 @@ function createNoiseCanvas(width: number, height: number, intensity: number): HT
 export async function renderPolaroidToCanvas(
   card: PolaroidCard,
   targetWidth = 1200,
-  photoRatio?: number
+  photoRatio?: number,
+  photoOnly = false
 ): Promise<HTMLCanvasElement> {
   const { 
     filter, 
@@ -82,10 +83,10 @@ export async function renderPolaroidToCanvas(
   // - Top/Left/Right border: 5% of overall card width
   // - Bottom border: 22% of overall card width
   // Let's determine image width and height based on the selected aspect ratio
-  const borderSize = Math.round(targetWidth * 0.055); // ~5.5% margin
+  const borderSize = photoOnly ? 0 : Math.round(targetWidth * 0.055); // ~5.5% margin
   const topBorder = borderSize;
   const sideBorder = borderSize;
-  const bottomBorder = Math.round(targetWidth * 0.22); // ~22% bottom margin
+  const bottomBorder = photoOnly ? 0 : Math.round(targetWidth * 0.22); // ~22% bottom margin
 
   const imgWidth = targetWidth - sideBorder * 2;
   let imgHeight = imgWidth; // 1:1 by default
@@ -111,8 +112,8 @@ export async function renderPolaroidToCanvas(
 
   // Ensure the custom handwriting font is fully loaded
   try {
-    if (frame.caption.trim()) await document.fonts.load(`${frame.fontSize * 2}px "${frame.fontFamily}"`, frame.caption);
-    if (frame.showDate && frame.dateText.trim()) await document.fonts.load(`500 14px "${frame.dateFontFamily}"`, frame.dateText);
+    if (!photoOnly && frame.caption.trim()) await document.fonts.load(`${frame.fontSize * 2}px "${frame.fontFamily}"`, frame.caption);
+    if (!photoOnly && frame.showDate && frame.dateText.trim()) await document.fonts.load(`500 14px "${frame.dateFontFamily}"`, frame.dateText);
   } catch (e) {
     console.warn('Could not load specific custom fonts, falling back to system serif/mono.', e);
   }
@@ -130,7 +131,7 @@ export async function renderPolaroidToCanvas(
   ctx.fillRect(0, 0, targetWidth, targetHeight);
 
   // Draw subtle cardboard/vintage paper pattern if vintage/kraft
-  if (frame.style === 'vintage' || frame.style === 'kraft-paper') {
+  if (!photoOnly && (frame.style === 'vintage' || frame.style === 'kraft-paper')) {
     ctx.save();
     ctx.globalAlpha = 0.04;
     const paperNoise = createNoiseCanvas(200, 200, 40);
@@ -201,6 +202,7 @@ export async function renderPolaroidToCanvas(
       imgCtx.globalAlpha = doubleExposureEnabled ? (image1Opacity / 100) : 1.0;
       imgCtx.drawImage(p1Canvas, 0, 0);
       imgCtx.restore();
+      p1Canvas.width = 1; p1Canvas.height = 1;
     }
   }
 
@@ -226,6 +228,7 @@ export async function renderPolaroidToCanvas(
       imgCtx.globalAlpha = image2Opacity / 100;
       imgCtx.drawImage(p2Canvas, 0, 0);
       imgCtx.restore();
+      p2Canvas.width = 1; p2Canvas.height = 1;
     }
   }
 
@@ -320,8 +323,11 @@ export async function renderPolaroidToCanvas(
     imgCtx.restore();
   }
 
+  if (photoOnly) { canvas.width = 1; canvas.height = 1; return imgCanvas; }
+
   // Draw the fully processed image canvas onto the main Polaroid canvas
   ctx.drawImage(imgCanvas, sideBorder, topBorder);
+  imgCanvas.width = 1; imgCanvas.height = 1;
 
   // Draw subtle inner shadow border on the image inset for extreme depth
   ctx.save();

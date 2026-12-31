@@ -24,6 +24,8 @@ export default defineConfig({
         mockups: path.resolve(__dirname, 'photo-mockups/index.html'),
         birthday: path.resolve(__dirname, 'birthday-photo-maker/index.html'),
         valentine: path.resolve(__dirname, 'valentine-photo-frame/index.html'),
+        disposable: path.resolve(__dirname, 'disposable-camera-filter/index.html'),
+        printable: path.resolve(__dirname, 'printable-photo-frames/index.html'),
       },
     },
   },

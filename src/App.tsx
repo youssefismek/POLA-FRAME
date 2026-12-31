@@ -10,6 +10,7 @@ import {
   FILTER_PRESETS
 } from './data/filters';
 import { Header } from './components/Header';
+import { PrintStudio, type PrintStudioHandle, type PrintStudioStatus } from './components/PrintStudio';
 import { MockupWorkspace } from './components/MockupWorkspace';
 import { renderPhotoMockup, type PhotoMockup } from './utils/mockupRenderer';
 import { DEFAULT_BIRTHDAY_SETTINGS, type BirthdaySettings } from './utils/birthdayRenderer';
@@ -64,6 +65,9 @@ function sampleMockupCards(template:PhotoMockup): PolaroidCardType[] {
 export default function App() {
   const [singleCard, setSingleCard] = useState<PolaroidCardType | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [isPrint,setIsPrint]=useState(()=>new URLSearchParams(window.location.search).get('mode')==='print');
+  const printRef=useRef<PrintStudioHandle>(null);
+  const [printStatus,setPrintStatus]=useState<PrintStudioStatus>({hasCards:false,busy:false,canExport:false,exporting:false});
   const [isMockup, setIsMockup] = useState(()=>['mockups','collage'].includes(new URLSearchParams(window.location.search).get('mode')??''));
   const [mockupId,setMockupId]=useState(()=> {
     const id = new URLSearchParams(window.location.search).get('template');
@@ -206,7 +210,7 @@ export default function App() {
   };
 
   // 5. HD Canvas Download Export action
-  const handleExport = async () => {
+  const handleExport = async (photoOnly = false) => {
     if (isExporting || (isMockup ? (!mockupReady || mockupUploads>0) : activeCards.length === 0)) return;
     setIsExporting(true);
 
@@ -221,8 +225,8 @@ export default function App() {
         canvas = mockupResult.canvas;
         filename = `stilltape-${activeMockup.id}${sceneSettings?'-'+sceneSettings.age:''}-${Date.now()}.png`;
       } else if (singleCard) {
-        canvas = await renderPolaroidToCanvas(singleCard, 1600); // Super crisp 1600px print width
-        filename = `stilltape-print-${Date.now()}.png`;
+        canvas = await renderPolaroidToCanvas(singleCard, 1600, undefined, photoOnly);
+        filename = `stilltape-${photoOnly ? 'photo' : 'print'}-${Date.now()}.png`;
       } else {
         throw new Error('No photo available for export');
       }
@@ -261,9 +265,11 @@ export default function App() {
       <h1 className="sr-only">Stilltape Photo Editor</h1>
       {/* App Header */}
       <Header
-        mode={isMockup ? 'mockups' : 'single'}
+        mode={isPrint ? 'print' : isMockup ? 'mockups' : 'single'}
         setMode={(newMode) => {
           setIsMobileMenuOpen(false); setActiveMobileSection(null); setIsMobileAdjusting(false);
+          if(newMode==='print'){setIsPrint(true);setIsMockup(false);return;}
+          setIsPrint(false);
           if (newMode==='mockups') {
             if(!mockupVisited.current) {
               fillMockup(activeCards);
@@ -274,14 +280,21 @@ export default function App() {
           }
           setIsMockup(false);
         }}
-        onExport={handleExport}
-        isExporting={isExporting}
-        onReset={handleReset}
-        hasCards={isMockup || activeCards.length > 0}
-        canExport={isMockup ? mockupReady && mockupUploads===0 : activeCards.length > 0}
+        onExport={() => isPrint ? printRef.current?.exportSheet('pdf') : handleExport()}
+        onExportPhoto={() => isPrint ? printRef.current?.exportSheet('png') : handleExport(true)}
+        onPrintPhoto={() => { if(singleCard){printRef.current?.importCard(singleCard);setIsMobileMenuOpen(false);setActiveMobileSection(null);setIsMobileAdjusting(false);setIsPrint(true);setIsMockup(false);} }}
+        isExporting={isPrint ? printStatus.exporting : isExporting}
+        modeBusy={isPrint ? printStatus.busy : isExporting}
+        onReset={() => isPrint ? printRef.current?.reset() : handleReset()}
+        hasCards={isPrint ? printStatus.hasCards : isMockup || activeCards.length > 0}
+        canExport={isPrint ? printStatus.canExport : isMockup ? mockupReady && mockupUploads===0 : activeCards.length > 0}
       />
 
-      {isMockup ? <MockupWorkspace
+      <div className="print-editor-host" hidden={!isPrint}>
+        <PrintStudio ref={printRef} active={isPrint} onStatus={setPrintStatus}/>
+      </div>
+
+      {!isPrint && (isMockup ? <MockupWorkspace
         template={activeMockup} templates={PHOTO_MOCKUPS} onSelectTemplate={selectMockup}
         birthdaySettings={sceneSettings} onBirthdaySettings={setBirthdaySettings}
         slots={mockupSlots} editedPhotos={editedPhotos}
@@ -378,10 +391,10 @@ export default function App() {
         </div>
       </main>
 
-      </>}
+      </>)}
 
       {/* Floating settings panel for mobile view (all editor modes) */}
-      {(isMockup || activeCards.length > 0) && (
+      {!isPrint && (isMockup || activeCards.length > 0) && (
         <Sidebar
           cards={isMockup ? mockupSlots : activeCards}
           selectedCardId={isMockup ? mockupSlots[selectedMockupSlot]?.id ?? null : selectedCardId}
@@ -408,7 +421,7 @@ export default function App() {
       )}
 
       {/* Mobile Floating Trigger & Options Stack */}
-      {(isMockup || activeCards.length > 0) && (
+      {!isPrint && (isMockup || activeCards.length > 0) && (
         <div className="lg:hidden">
           {/* Main Floating Trigger Button at bottom center */}
           {!isMobileMenuOpen && !activeMobileSection && (

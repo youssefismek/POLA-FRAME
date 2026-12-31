@@ -6,7 +6,7 @@ import json, re, xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 dist=root/'dist'
 origin='https://www.stilltape.com'
-paths=['/','/editor/','/vintage-photo-filter/','/photo-mockups/','/birthday-photo-maker/','/valentine-photo-frame/','/privacy/','/terms/']
+paths=['/','/editor/','/vintage-photo-filter/','/photo-mockups/','/birthday-photo-maker/','/valentine-photo-frame/','/disposable-camera-filter/','/printable-photo-frames/','/privacy/','/terms/']
 drafts={'/privacy/','/terms/'}
 titles=set();descriptions=set()
 class Page(HTMLParser):
@@ -37,7 +37,12 @@ filters=set(re.findall(r"id: '([^']+)'", (root/'src/data/filters.ts').read_text(
 mockups=set(re.findall(r"(?:id:|scene\()'([^']+)'", (root/'src/data/photoMockups.ts').read_text()))
 for path in paths:
     file=dist/(path.strip('/')+'/index.html' if path!='/' else 'index.html')
-    page=Page();page.feed(file.read_text())
+    html=file.read_text()
+    page=Page();page.feed(html)
+    if path=='/printable-photo-frames/':
+        assert 'print-root' not in html and 'type="module"' not in html,(path,'duplicate editor')
+        choices={parse_qs(urlparse(href).query).get('paper',[''])[0] for href in page.links if urlparse(href).path=='/editor/' and parse_qs(urlparse(href).query).get('mode')==['print']}
+        assert {'4x6','a4','a3','a2'}<=choices,(path,'paper links')
     assert page.title and page.title not in titles,(path,'title');titles.add(page.title)
     desc=page.meta.get('description')
     assert desc and desc not in descriptions,(path,'description');descriptions.add(desc)
@@ -49,7 +54,7 @@ for path in paths:
             assert page.meta.get(key),(path,key)
         assert page.meta['og:url']==origin+path
         assert (dist/urlparse(page.meta['og:image']).path.lstrip('/')).exists()
-    if path in paths[2:6]:assert page.schema,(path,'missing schema')
+    if path in paths[2:8]:assert page.schema,(path,'missing schema')
     for href in page.links:
         u=urlparse(href)
         if u.scheme or not u.path.startswith('/'):continue

@@ -81,6 +81,36 @@ export const FILTER_PRESETS: FilterPreset[] = [
     },
   },
   {
+    id: 'disposable-daylight',
+    name: 'Disposable Daylight',
+    description: 'Sun-washed colors, gentle contrast and visible film grain',
+    settings: {
+      brightness: 108, contrast: 94, saturation: 117, sepia: 12,
+      temperature: 18, blur: 0.2, grain: 40, vignette: 18,
+      lightLeak: 'none', lightLeakIntensity: 0, presetName: 'disposable-daylight',
+    },
+  },
+  {
+    id: 'disposable-night',
+    name: 'Disposable Night Flash',
+    description: 'Bright flash-inspired highlights, punchy contrast and dark corners',
+    settings: {
+      brightness: 118, contrast: 138, saturation: 88, sepia: 2,
+      temperature: -12, blur: 0, grain: 50, vignette: 72,
+      lightLeak: 'none', lightLeakIntensity: 0, presetName: 'disposable-night',
+    },
+  },
+  {
+    id: 'disposable-expired',
+    name: 'Expired Roll',
+    description: 'Faded colors, heavy grain and a warm red light leak',
+    settings: {
+      brightness: 102, contrast: 73, saturation: 70, sepia: 18,
+      temperature: -18, blur: 0.4, grain: 60, vignette: 28,
+      lightLeak: 'sunset-strip', lightLeakIntensity: 63, presetName: 'disposable-expired',
+    },
+  },
+  {
     id: 'golden-hour',
     name: 'Golden Hour',
     description: 'Bathed in warm sunset light with subtle leak',

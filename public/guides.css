@@ -6,3 +6,21 @@
 
 /* Tutorial videos: no autoplay; reserve dimensions before playback. */
 .tutorial-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,42px);align-items:center}.tutorial-layout .steps{margin:0}.tutorial-video{margin:0;min-width:0;background:var(--paper);border:2px solid var(--ink);padding:8px;box-shadow:4px 4px var(--ink)}.tutorial-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--ink)}.tutorial-video figcaption{font-size:.85rem;color:#55514a;padding:8px 3px 2px}.tutorial-video video:focus-visible{outline:3px solid var(--red);outline-offset:4px}@media(max-width:760px){.tutorial-layout{grid-template-columns:1fr;gap:24px}.tutorial-video{padding:5px}}
+
+
+/* Disposable-camera previews: rendered locally by the same editor canvas engine. */
+.disposable-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.comparison-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.comparison-pair>div{min-width:0}
+.comparison-pair img{width:100%;aspect-ratio:1;object-fit:cover}
+.comparison-pair span{display:block;font-size:.79rem;font-weight:750;line-height:1.3;padding-top:8px}
+.filter-result{aspect-ratio:1;position:relative;background:#e9dfcb;display:grid;place-items:center;overflow:hidden}
+.filter-result canvas{display:block;width:100%;height:100%;object-fit:contain}
+.filter-result canvas[hidden],.preview-status[hidden]{display:none}
+.preview-status{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:.8rem!important;padding:10px;color:#55514a;margin:0}
+.disposable-grid .filter-result{margin-bottom:16px}
+@media(max-width:760px){.disposable-hero{grid-template-columns:1fr}}
+
+.print-size-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.print-size-grid .tile p:nth-child(2){font-weight:700;color:var(--green)}@media(max-width:760px){.print-size-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:370px){.print-size-grid{grid-template-columns:1fr}}
+
+.print-guide-example{margin:0;background:#e0e5d9;border:2px solid var(--ink);box-shadow:5px 5px var(--ink);padding:24px;display:grid;justify-items:center;gap:16px;background-image:radial-gradient(#91a38b88 .7px,transparent .7px);background-size:18px 18px}.print-guide-sheet{width:min(100%,300px);aspect-ratio:210/297;background:white;box-shadow:0 5px 18px #24232232;display:grid;grid-template-columns:1fr 1fr;gap:5%;align-content:center;padding:9% 8%}.print-guide-sheet>div{background:#f9f6ef;padding:5% 5% 21%;box-shadow:0 2px 5px #24232220;transform:rotate(-7deg)}.print-guide-sheet>div:nth-child(2){transform:rotate(6deg)}.print-guide-sheet>div:nth-child(3){transform:rotate(4deg)}.print-guide-sheet>div:nth-child(4){transform:rotate(-5deg)}.print-guide-sheet img{width:100%;aspect-ratio:1;object-fit:cover}.print-guide-example figcaption{font-size:.85rem;color:#55514a;text-align:center}

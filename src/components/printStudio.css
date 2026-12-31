@@ -1,0 +1,79 @@
+.print-studio{--print-ink:#242322;--print-paper:#faf5e9;--print-red:#a93b26;--print-green:#294d39;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--print-ink);font-size:15px;line-height:1.45}
+.print-studio *{box-sizing:border-box}
+.print-studio{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,360px);grid-template-rows:minmax(0,1fr);align-items:stretch}
+.print-preview-area{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(270px,1fr) auto auto;background:#e0e5d9;background-image:radial-gradient(#91a38b88 .7px,transparent .7px);background-size:18px 18px;border-right:2px solid var(--print-ink);padding:16px 25px;overflow:auto}
+.print-preview-heading,.print-preview-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.print-preview-heading{margin-bottom:14px}.print-preview-heading strong{font-size:18px}.print-preview-heading span,.print-preview-meta{font-size:12px;font-weight:650}
+.print-paper-stage{display:grid;place-items:center;position:relative;min-height:0;min-width:0;padding:38px 38px;container-type:size;isolation:isolate}
+.print-preview-meta{padding-top:14px;border-top:1px solid #a7b19f;margin-top:12px}
+.print-controls{min-width:0;display:grid;gap:14px}
+.print-controls fieldset{min-width:0;margin:0;border:2px solid var(--print-ink);background:var(--print-paper);padding:13px 15px 15px;box-shadow:3px 3px var(--print-ink)}
+.print-controls legend{padding:4px 8px;background:var(--print-paper);border:1px solid var(--print-ink);font-size:16px;font-weight:800;max-width:100%}
+.print-count{font-size:11px;font-weight:600;color:var(--print-green);margin-left:7px}
+.print-paper-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.print-paper-options button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;border:1px solid #bcb3a1;background:#fffdf7;color:inherit;text-align:left;cursor:pointer}
+.print-paper-options button[aria-pressed=true]{background:#e8bb65;border:2px solid var(--print-ink);padding:8px 9px;box-shadow:2px 2px var(--print-ink)}
+.print-paper-options small{font-size:10px;white-space:nowrap;color:#51483b}
+.print-controls label{font-weight:650;font-size:12px;display:block;min-width:0}
+.print-controls select,.print-controls input:not([type=checkbox]):not([type=file]){display:block;background:#fffdf7;border:1px solid #a9a18e;color:var(--print-ink);width:100%;min-width:0;border-radius:0;padding:9px 7px;margin-top:4px;font:inherit;font-weight:500}
+.print-controls select{min-height:38px}.print-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-bottom:10px}
+.print-controls .print-check{display:flex;align-items:center;gap:7px;font-weight:500;margin:9px 0 0;cursor:pointer}
+.print-check input{accent-color:var(--print-green);width:17px;height:17px}
+.print-actions-row{display:flex;gap:8px;flex-wrap:wrap}
+.print-primary,.print-secondary,.print-icon,.print-text-button{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:9px 11px;border:1px solid var(--print-ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.print-primary{background:var(--print-red);color:white;box-shadow:2px 2px var(--print-ink)}
+.print-secondary,.print-icon{background:#fffdf7;color:var(--print-ink)}.print-secondary:hover,.print-icon:hover{background:#e8bb65}.print-primary:hover{background:#8b301e}
+.print-text-button{border:0;background:transparent;padding:3px 0 9px;text-decoration:underline;color:var(--print-green)}
+.print-controls :disabled{opacity:.58;cursor:not-allowed}.print-controls [hidden]{display:none}.print-studio :focus-visible{outline:2px solid var(--print-red);outline-offset:3px}
+.print-small{font-size:12px!important;color:#57574d;line-height:1.5;margin:9px 0 0!important}
+.print-photo-list{display:grid;gap:7px;margin:12px 0 4px;max-height:290px;overflow-y:auto;padding:2px}
+.print-photo{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:9px;align-items:center;background:#fffdf7;border:1px solid #ddd2bc;padding:6px}
+.print-photo img{width:52px;height:52px;display:block;object-fit:cover}
+.print-photo label span{font-size:11px}.print-photo input{padding:5px 6px!important;font-size:12px!important}.print-photo .print-icon{padding:7px}
+.print-error{background:#fce7df;border:1px solid var(--print-red);padding:10px;color:#7f2c1b;margin:0;font-size:13px}
+@media(max-width:360px){.print-controls fieldset{padding:10px}.print-paper-options small{font-size:9px}.print-primary,.print-secondary{font-size:12px;padding:8px}}
+
+/* The sheet is a freeform artboard, with print objects positioned in paper-space. */
+.print-editor-host{flex:1;min-height:0;overflow:hidden}
+.print-editor-host[hidden]{display:none}
+.print-artboard{position:relative;height:auto;max-height:100%;max-width:100%;aspect-ratio:1;background:#fff;box-shadow:0 8px 22px #24232233,0 0 0 1px #aca99d;flex-shrink:0;outline:none;user-select:none;-webkit-user-select:none;touch-action:none}
+.print-paper-content{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.print-art-item{position:absolute;cursor:grab;pointer-events:auto;touch-action:none;background:#faf5e9;transform-origin:center}
+.print-art-item canvas{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;max-width:none;max-height:none;aspect-ratio:auto;box-shadow:none;background:#faf5e9}
+.print-art-item.print-cut-guide{outline:1px solid #999;outline-offset:-1px}
+.print-selection{position:absolute;outline:1.5px solid #a93b26;pointer-events:none;transform-origin:center;z-index:2}
+.print-selection button{position:absolute;display:grid;place-items:center;pointer-events:auto;touch-action:none;padding:0;background:white;color:#a93b26;border:1.5px solid #a93b26;outline:none}
+.print-rotate-handle{width:26px;height:26px;border-radius:50%;top:-33px;left:50%;transform:translateX(-50%);cursor:crosshair}
+.print-rotate-handle::after{content:"";position:absolute;width:1px;height:8px;background:#a93b26;top:100%}
+.print-resize-handle{width:17px;height:17px;bottom:-8px;right:-8px;cursor:nwse-resize}
+.print-resize-handle::before{content:"";position:absolute;inset:-7px}
+.print-artboard.is-dragging,.print-artboard.is-dragging .print-art-item{cursor:grabbing}
+.print-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:12px;color:var(--print-green);font-size:14px}
+.print-empty button{max-width:100%}
+.print-photo-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:200px}
+.print-photo{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;min-width:0}
+.print-photo[aria-pressed=true]{border:2px solid var(--print-red);padding:5px;background:#f7e5cf}
+.print-photo img{width:44px;height:44px;flex-shrink:0}.print-photo span{display:flex;flex-direction:column;min-width:0;overflow:hidden}.print-photo b{font-size:12px}.print-photo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#57574d}
+.print-controls input[type=range]{accent-color:var(--print-red);height:24px;padding:0!important;border:0!important;background:transparent!important}
+.print-layer-actions{margin:8px 0 12px}.print-layer-actions button{font-size:11px;padding:7px}
+.print-caption-label{margin-top:10px}
+/* The artboard fits the actual available stage, after reserving the heading,
+   footer and transform-handle clearance. No viewport-height guess is needed. */
+.print-preview-meta{margin-top:5px}
+.print-controls{align-content:start;overflow-y:auto;padding:14px 18px 24px;background:#f3ead9;gap:13px}
+.print-controls fieldset{box-shadow:2px 2px var(--print-ink);padding:10px 12px 12px}
+@media(max-width:760px){
+  .print-editor-host{overflow:auto}
+  .print-studio{height:auto;grid-template-columns:1fr;grid-template-rows:auto auto}
+  .print-preview-area{grid-template-rows:auto auto auto auto;border-right:0;border-bottom:2px solid var(--print-ink);overflow:visible;padding:12px 16px}
+  .print-paper-stage{height:clamp(300px,57dvh,560px);padding:38px 28px}
+  .print-controls{overflow:visible;padding:14px 16px}
+  .print-rotate-handle{width:30px;height:30px;top:-36px}
+  .print-resize-handle{width:24px;height:24px;bottom:-12px;right:-12px}
+}
+@container (max-height:245px){
+  .print-empty{gap:5px;padding:4px;font-size:12px}
+  .print-empty>svg{display:none}
+  .print-empty .print-primary{padding:6px 8px;font-size:12px}
+  .print-empty .print-text-button{padding:2px 0;font-size:12px}
+}
