@@ -11,7 +11,7 @@ drafts={'/privacy/','/terms/'}
 titles=set();descriptions=set()
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__();self.meta={};self.links=[];self.images=[];self.canonical=[];self.title='';self.h1=0;self.in_noscript=False;self.title_on=False;self.schema=[];self.json=None
+        super().__init__();self.meta={};self.links=[];self.images=[];self.videos=[];self.sources=[];self.tracks=[];self.canonical=[];self.title='';self.h1=0;self.in_noscript=False;self.title_on=False;self.schema=[];self.json=None
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=='title': self.title_on=True
@@ -21,6 +21,9 @@ class Page(HTMLParser):
         if tag=='a' and a.get('href'): self.links.append(a['href'])
         if tag=='link' and a.get('rel')=='canonical': self.canonical.append(a['href'])
         if tag=='img': self.images.append(a)
+        if tag=='video': self.videos.append(a)
+        if tag=='source': self.sources.append(a)
+        if tag=='track': self.tracks.append(a)
         if tag=='script' and a.get('type')=='application/ld+json': self.json=''
     def handle_endtag(self,tag):
         if tag=='noscript': self.in_noscript=False
@@ -57,9 +60,20 @@ for path in paths:
     for img in page.images:
         assert img.get('alt') and img.get('width') and img.get('height'),(path,img)
         assert (dist/img['src'].lstrip('/')).exists(),(path,img['src'])
+    if path in paths[2:5]:
+        assert len(page.videos)==1,(path,'tutorial video count')
+        v=page.videos[0]
+        assert 'controls' in v and 'playsinline' in v and 'autoplay' not in v and v.get('preload')=='none',(path,'video settings')
+        assert v.get('width')=='1280' and v.get('height')=='720' and v.get('aria-label'),(path,'video size or accessible label')
+        assert (dist/v['poster'].lstrip('/')).is_file(),(path,'poster')
+        media=[src for src in page.sources if src.get('type')=='video/mp4']
+        assert len(media)==1 and (dist/media[0]['src'].lstrip('/')).is_file(),(path,'video source')
+        assert len(page.tracks)==1 and page.tracks[0].get('kind')=='captions' and page.tracks[0].get('srclang')=='en',(path,'caption track')
+        vtt=(dist/page.tracks[0]['src'].lstrip('/')).read_text()
+        assert vtt.startswith('WEBVTT') and '-->' in vtt,(path,'caption contents')
     print('PASS',path)
 ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls={el.text for el in ET.parse(dist/'sitemap.xml').findall('.//s:loc',ns)}
 assert urls=={origin+p for p in paths if p not in drafts},urls
 assert 'Sitemap: '+origin+'/sitemap.xml' in (dist/'robots.txt').read_text()
-print('PASS sitemap, robots, metadata, structured-data JSON, static links and editor preset IDs')
+print('PASS sitemap, robots, metadata, structured-data JSON, static links, editor preset IDs, tutorial media and captions')
